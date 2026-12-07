@@ -1,0 +1,66 @@
+{
+  "siteTitle": "Blood Horde Audit",
+  "region": "us",
+  "locale": "en_US",
+  "guild": "blood-horde",
+
+  "useGuildRoster": true,
+  "minLevel": 10,
+  "includeRanks": [],
+
+  "teams": {
+    "Group A": [
+      { "char": "Strawhats Nika", "class": "Warrior", "role": "Tank" },
+      { "char": "Brain Required", "class": "Paladin", "role": "Tank" },
+      { "char": "Khancha Kc", "class": "Druid", "role": "Healer" },
+      { "char": "Hooky HH", "class": "Priest", "role": "Healer" },
+      { "char": "Dechimon Diddyx", "class": "Warlock", "role": "DPS" },
+      { "char": "Jdaii Zzs", "class": "Hunter", "role": "DPS" },
+      { "char": "Taynaja Asd", "class": "Warrior", "role": "DPS", "note": "3rd tank" },
+      { "char": "Heavenly Ohmladin", "class": "Paladin", "role": "DPS" },
+      { "char": "Conradz Stonefist", "class": "Shaman", "role": "DPS" },
+      { "char": "Kakky Kao", "class": "Druid", "role": "Ranged", "note": "Moonkin · 3rd healer" },
+      { "char": "Cozzy Hane", "class": "Warrior", "role": "DPS", "bench": true, "note": "level not there yet" }
+    ],
+    "Group B": [
+      { "char": "Tossy Pedigree", "class": "Warrior", "role": "Tank" },
+      { "char": "Oldnick Nokgralean", "class": "Paladin", "role": "Tank" },
+      { "char": "Payut Janangkan", "class": "Druid", "role": "Healer" },
+      { "char": "Orange Jams", "class": "Shaman", "role": "Healer" },
+      { "char": "Nene Nainaemak", "class": "Hunter", "role": "DPS" },
+      { "char": "Numanow Lemon", "class": "Hunter", "role": "DPS" },
+      { "char": "Ritto Rockcaller", "class": "Shaman", "role": "DPS" },
+      { "char": "Kanom Tamm", "class": "Warrior", "role": "DPS" },
+      { "char": "Zealtry Sleepy", "class": "Druid", "role": "DPS" },
+      { "char": "Star Empyrean", "class": "Mage", "role": "DPS" },
+      { "char": "Araetha Regina", "class": "Priest", "role": "Ranged", "note": "DPS / 3rd healer" }
+    ],
+    "Group C": [
+      { "char": "Chok Warrior", "class": "Warrior", "role": "Tank" },
+      { "char": "Bizcuit Depal", "class": "Paladin", "role": "Tank" },
+      { "char": "Towa Kamusari", "class": "Druid", "role": "Healer" },
+      { "char": "Ignatius Soulblight", "class": "Priest", "role": "Healer" },
+      { "char": "Vharzok Grimveil", "class": "Warlock", "role": "DPS" },
+      { "char": "Midnight Paradise", "class": "Hunter", "role": "DPS" },
+      { "char": "Juicyfang Sawasdee", "class": "Rogue", "role": "DPS" },
+      { "char": "Thorka Rokka", "class": "Shaman", "role": "DPS" },
+      { "char": "Za Karve", "class": "Priest", "role": "Ranged" },
+      { "char": "Hard Bonechill", "class": "Mage", "role": "DPS" },
+      { "char": "Reaper Assassin", "class": "Rogue", "role": "DPS", "bench": true, "note": "level not there yet" }
+    ]
+  },
+
+  "roleOverrides": {
+  },
+
+  "enchantSlots": ["HEAD", "SHOULDER", "BACK", "CHEST", "WRIST", "HANDS", "LEGS", "FEET", "MAIN_HAND", "OFF_HAND"],
+
+  "_help": {
+    "guild": "Guild slug, lowercase with dashes, e.g. 'blood-horde'. Used for the 'All Members' tab.",
+    "useGuildRoster": "true = also load every guild member at minLevel or above (the 'All Members' tab).",
+    "includeRanks": "Optional list of guild rank numbers to keep (0 = Guild Master). Empty = all ranks.",
+    "teams": "Your raid groups. 'char' is 'Firstname Surname' exactly as in game (spaces or dashes both work). Players do NOT need to be in the guild. role: Tank, Healer, DPS, Melee or Ranged (DPS = the page picks melee or ranged from talents). class is only shown while a character isn't on the API yet. note shows under the name. bench: true marks a backup player (not counted in the group's totals).",
+    "roleOverrides": "Force a role for a character in every tab, e.g. { \"zynn-bloodfang\": \"Tank\" }.",
+    "enchantSlots": "Slots that should have an enchant. Everyone on the site can also change this in Settings."
+  }
+}

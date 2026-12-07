@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guild Audit</title>
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #151820; --panel2: #1b1f29; --line: #262b37; --text: #e7e3d8; --muted: #8d93a3;
+    --accent: #d9a441; --bad: #e5534b; --warn: #e0a83b; --good: #57ab5a;
+    --poor:#9d9d9d; --common:#ffffff; --uncommon:#1eff00; --rare:#0070dd; --epic:#a335ee; --legendary:#ff8000;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 20px 24px 60px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .5px; font-variant: small-caps; color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .banner { background: #2a2110; border: 1px solid #5c4615; color: #f0d08a; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .tab { background: none; border: 0; color: var(--muted); padding: 9px 14px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--text); border-bottom-color: var(--accent); }
+  .tab .n { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .tile .v { font-size: 24px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .v small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .comp { display: flex; gap: 10px; font-size: 15px; margin-top: 6px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .views { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+  .views button { background: none; border: 0; color: var(--muted); padding: 6px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+  .views button.on { background: var(--panel2); color: var(--text); }
+  input[type=search], select { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 10px; font: inherit; }
+  .btn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .btn:hover { border-color: #3a4050; }
+  .spacer { flex: 1; }
+  .tablebox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel2); color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; user-select: none; z-index: 1; }
+  th.nosort { cursor: default; }
+  th .arr { color: var(--accent); }
+  tbody tr:hover td { background: #1a1e27; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .c { text-align: center; }
+  .char { display: flex; align-items: center; gap: 9px; }
+  .av { width: 30px; height: 30px; border-radius: 6px; background: var(--panel2); object-fit: cover; flex: none; border: 1px solid var(--line); }
+  .cname { font-weight: 600; }
+  .cmeta { font-size: 11px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .note { color: var(--accent); }
+  .benched { opacity: .7; }
+  .bad { color: var(--bad); } .warn { color: var(--warn); } .good { color: var(--good); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--panel2); border: 1px solid var(--line); }
+  .pill.bad { background: #3a1716; border-color: #6b2522; }
+  .pill.warn { background: #33270f; border-color: #634a14; }
+  .pill.good { background: #142817; border-color: #23502a; }
+  .delta { font-size: 11px; margin-left: 4px; }
+  .bar { width: 70px; height: 6px; background: var(--panel2); border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  /* gear grid */
+  .slot { position: relative; width: 36px; height: 36px; border-radius: 5px; border: 2px solid var(--line); background: var(--panel2) center/cover no-repeat; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: var(--muted); cursor: pointer; }
+  .slot .il { position: absolute; bottom: -1px; right: 0; left: 0; text-align: center; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .slot .flag { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--panel); }
+  .slot .flag.e { background: var(--bad); }
+  .slot .flag.g { background: var(--warn); top: auto; bottom: -4px; }
+  .slot.empty { border-style: dashed; opacity: .45; }
+  td.gear { padding: 5px 3px; }
+  .q-POOR{border-color:var(--poor)} .q-COMMON{border-color:#bbb} .q-UNCOMMON{border-color:var(--uncommon)} .q-RARE{border-color:var(--rare)} .q-EPIC{border-color:var(--epic)} .q-LEGENDARY{border-color:var(--legendary)}
+  .t-POOR{color:var(--poor)} .t-COMMON{color:var(--common)} .t-UNCOMMON{color:var(--uncommon)} .t-RARE{color:#3a9bff} .t-EPIC{color:#c060ff} .t-LEGENDARY{color:var(--legendary)}
+  .kill { display: inline-block; min-width: 26px; padding: 2px 6px; border-radius: 5px; font-size: 12px; text-align: center; }
+  .kill.y { background: #183a1d; color: #8be092; }
+  .kill.n { background: #2a1d1d; color: #6e4b4b; }
+  #tip { position: fixed; z-index: 50; pointer-events: none; background: #0b0d11f2; border: 1px solid #3a4050; border-radius: 8px; padding: 9px 11px; max-width: 320px; font-size: 13px; display: none; box-shadow: 0 6px 24px #000a; }
+  #tip .tn { font-weight: 700; margin-bottom: 3px; }
+  #tip .tl { color: var(--muted); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 520px; }
+  dialog::backdrop { background: #000a; }
+  dialog h3 { margin: 0 0 8px; }
+  .checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px; margin: 12px 0; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .empty-state { padding: 40px; text-align: center; color: var(--muted); }
+  footer { margin-top: 18px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 700px) { .wrap { padding: 14px 10px 40px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Guild Audit</h1>
+      <div class="sub" id="meta">Loading…</div>
+    </div>
+    <div class="sub" id="updated"></div>
+  </header>
+  <div id="banner"></div>
+  <nav class="tabs" id="teams"></nav>
+  <section class="tiles" id="tiles"></section>
+  <div class="toolbar">
+    <div class="views" id="views">
+      <button data-v="overview" class="on">Overview</button>
+      <button data-v="gear">Gear</button>
+      <button data-v="raids">Raids</button>
+      <button data-v="profs">Professions</button>
+    </div>
+    <select id="raidSel" style="display:none"></select>
+    <div class="spacer"></div>
+    <input type="search" id="q" placeholder="Search name…">
+    <select id="classSel"><option value="">All classes</option></select>
+    <select id="roleSel"><option value="">All roles</option><option>Tank</option><option>Healer</option><option>Melee</option><option>Ranged</option></select>
+    <button class="btn" id="settingsBtn" title="Settings">⚙ Settings</button>
+  </div>
+  <div class="tablebox" id="table"></div>
+  <footer>Data from Blizzard's official WoW Forever API. Characters show up after they reach level 10 and log out. Free and open — edit <code>config.json</code> to change teams.</footer>
+</div>
+<div id="tip"></div>
+<dialog id="settings">
+  <h3>Which slots need an enchant?</h3>
+  <div class="muted" style="font-size:13px">Saved in this browser only. Off-hand counts only for shields and weapons; ranged only for bows, guns and crossbows.</div>
+  <div class="checks" id="slotChecks"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" id="resetSlots">Reset to default</button>
+    <button class="btn" id="closeSettings">Done</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const CLASS_COLOR = { Warrior:'#C69B6D', Paladin:'#F48CBA', Hunter:'#AAD372', Rogue:'#FFF468', Priest:'#FFFFFF', Shaman:'#0070DD', Mage:'#3FC7EB', Warlock:'#8788EE', Druid:'#FF7C0A' };
+const ROLE_ICON = { Tank:'🛡', Healer:'✚', Melee:'⚔', Ranged:'🏹' };
+const SLOTS = [
+  ['HEAD','Head'],['NECK','Neck'],['SHOULDER','Shoulder'],['BACK','Back'],['CHEST','Chest'],['WRIST','Wrist'],
+  ['HANDS','Hands'],['WAIST','Waist'],['LEGS','Legs'],['FEET','Feet'],['FINGER_1','Ring 1'],['FINGER_2','Ring 2'],
+  ['TRINKET_1','Trinket 1'],['TRINKET_2','Trinket 2'],['MAIN_HAND','Main Hand'],['OFF_HAND','Off Hand'],['RANGED','Ranged']
+];
+const SLOT_NAME = Object.fromEntries(SLOTS);
+const ENCHANTABLE = ['HEAD','NECK','SHOULDER','BACK','CHEST','WRIST','HANDS','WAIST','LEGS','FEET','FINGER_1','FINGER_2','MAIN_HAND','OFF_HAND','RANGED'];
+const NO_ENCH_SUB = /wand|libram|idol|totem|relic|thrown/i;
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let DATA = null, HIST = {};
+const state = { team: '__all', view: 'overview', q: '', cls: '', role: '', sort: null, dir: 1, raid: null };
+
+function ago(ts) {
+  if (!ts) return '—';
+  const s = (Date.now() - ts) / 1000;
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+const fullName = (c) => c.surname ? `${c.name} ${c.surname}` : c.name;
+const classColor = (c) => CLASS_COLOR[c.cls] || '#ccc';
+const armoryUrl = (c) => `https://worldofwarcraft.blizzard.com/${DATA.region === 'eu' ? 'en-gb' : 'en-us'}/forever/${DATA.region}/armory/character/${encodeURIComponent(c.slug)}`;
+const itemUrl = (id) => `https://www.wowhead.com/forever/item=${id}`;
+
+function enchantSlots() { return store.get('audit.enchantSlots', DATA.enchantSlots || []); }
+function needsEnchant(g, slots) {
+  if (!slots.includes(g.slot)) return false;
+  if (g.slot === 'OFF_HAND' && /HOLDABLE/.test(g.inv || '')) return false;
+  if (g.slot === 'RANGED' && (NO_ENCH_SUB.test(g.sub || '') || /RELIC|THROWN/.test(g.inv || ''))) return false;
+  return true;
+}
+function audit(c) {
+  const slots = enchantSlots();
+  const missEnch = [], emptyGems = [];
+  let lowDur = 0;
+  for (const g of c.gear || []) {
+    if (needsEnchant(g, slots) && !g.ench) missEnch.push(SLOT_NAME[g.slot] || g.slot);
+    for (const s of g.sockets || []) if (!s.gem) emptyGems.push(SLOT_NAME[g.slot] || g.slot);
+    if (g.dur != null && g.dur < 25) lowDur++;
+  }
+  return { missEnch, emptyGems, lowDur };
+}
+function talentStr(c) { return (c.talents || []).length ? c.talents.map((t) => t.pts).join(' / ') : '—'; }
+function topTree(c) { const t = [...(c.talents || [])].sort((a, b) => b.pts - a.pts)[0]; return t && t.pts ? t.name : ''; }
+function ilvlDelta(c, days = 7) {
+  const h = HIST[c.slug]; if (!h || h.length < 2 || c.ilvl == null) return null;
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const old = h.find((p) => p.d >= since) || null;
+  if (!old || old === h[h.length - 1]) return null;
+  return Math.round((c.ilvl - old.i) * 10) / 10;
+}
+
+// ---------- data ----------
+async function load() {
+  if (window.__AUDIT_DATA__) { DATA = window.__AUDIT_DATA__; HIST = window.__AUDIT_HISTORY__ || {}; return; }
+  const bust = '?t=' + Date.now();
+  const r = await fetch('data/roster.json' + bust);
+  if (!r.ok) throw new Error('data/roster.json not found — run the "Update audit" workflow once.');
+  DATA = await r.json();
+  try { const h = await fetch('data/history.json' + bust); if (h.ok) HIST = await h.json(); } catch {}
+}
+
+function members() {
+  let list = DATA.characters;
+  if (state.team !== '__all') {
+    const set = new Set(DATA.teams[state.team] || []);
+    list = list.filter((c) => set.has(c.slug));
+  }
+  return list;
+}
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  return members().filter((c) =>
+    (!q || fullName(c).toLowerCase().includes(q) || c.slug.includes(q)) &&
+    (!state.cls || c.cls === state.cls) &&
+    (!state.role || c.role === state.role));
+}
+
+// ---------- header / tabs / tiles ----------
+function renderHeader() {
+  document.title = DATA.siteTitle || 'Guild Audit';
+  $('#title').textContent = DATA.siteTitle || 'Guild Audit';
+  const g = DATA.guild || {};
+  $('#meta').textContent = [g.name, g.faction, g.ruleset, (DATA.region || '').toUpperCase(), 'WoW Forever'].filter(Boolean).join(' · ');
+  const t = Date.parse(DATA.generatedAt);
+  $('#updated').innerHTML = `Updated <b>${ago(t)}</b> <span class="muted">(${new Date(t).toLocaleString()})</span>`;
+  $('#banner').innerHTML = DATA.sample ? `<div class="banner">This is <b>sample data</b> so you can see the layout. Your real roster appears after the "Update audit" workflow runs once.</div>` : '';
+  const teams = Object.keys(DATA.teams || {}).filter((t) => (DATA.teams[t] || []).length);
+  const tabs = [['__all', 'All Members', DATA.characters.length], ...teams.map((t) => [t, t, DATA.teams[t].length])];
+  $('#teams').innerHTML = tabs.map(([k, label, n]) => `<button class="tab ${state.team === k ? 'on' : ''}" data-team="${esc(k)}">${esc(label)}<span class="n">${n}</span></button>`).join('');
+  const classes = [...new Set(DATA.characters.map((c) => c.cls).filter(Boolean))].sort();
+  $('#classSel').innerHTML = '<option value="">All classes</option>' + classes.map((c) => `<option ${state.cls === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+
+function renderTiles() {
+  const all = members().filter((c) => !c.bench);
+  const benchN = members().length - all.length;
+  const list = all.filter((c) => !c.missing);
+  const il = list.map((c) => c.ilvl).filter((v) => v != null);
+  const avg = il.length ? (il.reduce((a, b) => a + b, 0) / il.length).toFixed(1) : '—';
+  const roles = { Tank: 0, Healer: 0, Melee: 0, Ranged: 0 };
+  let ench = 0, gems = 0, enchPeople = 0;
+  for (const c of all) roles[c.role] = (roles[c.role] || 0) + 1;
+  for (const c of list) {
+    const a = audit(c); ench += a.missEnch.length; gems += a.emptyGems.length; if (a.missEnch.length) enchPeople++;
+  }
+  const missing = all.filter((c) => c.missing).length;
+  const lvls = list.map((c) => c.level || 0);
+  const maxL = lvls.length ? Math.max(...lvls) : 0;
+  const atMax = lvls.filter((l) => l === maxL).length;
+  $('#tiles').innerHTML = `
+    <div class="tile"><div class="k">Members</div><div class="v">${all.length}${missing ? ` <small>${missing} not on API yet</small>` : ''}${benchN ? ` <small>+${benchN} bench</small>` : ''}</div></div>
+    <div class="tile"><div class="k">Average item level</div><div class="v">${avg}</div></div>
+    <div class="tile"><div class="k">At level ${maxL || '—'}</div><div class="v">${atMax}<small> / ${list.length}</small></div></div>
+    <div class="tile"><div class="k">Composition</div><div class="comp">${Object.entries(roles).map(([r, n]) => `<span title="${r}">${ROLE_ICON[r]} ${n}</span>`).join('')}</div></div>
+    <div class="tile"><div class="k">Missing enchants</div><div class="v ${ench ? 'bad' : 'good'}">${ench}<small> on ${enchPeople} players</small></div></div>
+    <div class="tile"><div class="k">Empty sockets</div><div class="v ${gems ? 'warn' : 'good'}">${gems}</div></div>`;
+}
+
+// ---------- sorting helper ----------
+const ROLE_ORDER = { Tank: 0, Healer: 1, Melee: 2, Ranged: 3 };
+function sortList(list, keyFns) {
+  if (!state.sort || !keyFns[state.sort]) return [...list].sort((a, b) =>
+    (a.bench - b.bench) || ((ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9)) || fullName(a).localeCompare(fullName(b)));
+  const f = keyFns[state.sort];
+  return [...list].sort((a, b) => {
+    const x = f(a), y = f(b);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * state.dir;
+  });
+}
+function th(label, key, cls = '') {
+  if (!key) return `<th class="nosort ${cls}">${label}</th>`;
+  const arr = state.sort === key ? `<span class="arr">${state.dir > 0 ? '▲' : '▼'}</span>` : '';
+  return `<th class="${cls}" data-sort="${key}">${label} ${arr}</th>`;
+}
+function charCell(c) {
+  const av = c.avatar ? `<img class="av" src="${esc(c.avatar)}" alt="" loading="lazy">` : `<div class="av"></div>`;
+  let sub = c.missing ? `${esc(c.cls || '')} · <span class="bad">not on API yet</span>` : `${esc(c.race || '')} ${esc(c.cls || '')}${c.rank != null ? ` · rank ${c.rank}` : ' · not in guild'}`;
+  if (c.note) sub += ` · <span class="note">${esc(c.note)}</span>`;
+  const bench = c.bench ? ' <span class="pill" style="font-size:10px;padding:0 6px">Bench</span>' : '';
+  return `<div class="char${c.bench ? ' benched' : ''}">${av}<div><a class="cname" style="color:${classColor(c)}" href="${armoryUrl(c)}" target="_blank" rel="noopener">${esc(fullName(c))}</a>${bench}<div class="cmeta">${sub}</div></div></div>`;
+}
+const baseKeys = { name: (c) => fullName(c).toLowerCase(), cls: (c) => c.cls || '', level: (c) => c.level, ilvl: (c) => c.ilvl, role: (c) => ROLE_ORDER[c.role] ?? 9 };
+
+// ---------- views ----------
+function viewOverview() {
+  const keys = { ...baseKeys,
+    talents: (c) => topTree(c), ench: (c) => c.missing ? null : audit(c).missEnch.length, gems: (c) => c.missing ? null : audit(c).emptyGems.length,
+    delta: (c) => ilvlDelta(c), login: (c) => c.lastLogin ? -c.lastLogin : null, raid: (c) => raidProg(c)?.done ?? null };
+  const list = sortList(filtered(), keys);
+  const raid = state.raid;
+  let h = `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${th('Talents', 'talents')}${th('Level', 'level', 'num')}${th('Item level', 'ilvl', 'num')}${th('7d', 'delta', 'num')}${th('Enchants', 'ench')}${th('Sockets', 'gems')}${th('Professions')}${raid ? th(esc(raid.split('|')[0]), 'raid') : ''}${th('Last login', 'login')}</tr></thead><tbody>`;
+  for (const c of list) {
+    if (c.missing) { h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td><td colspan="${raid ? 9 : 8}" class="muted">Not on Blizzard's API yet. Needs level 10+ and a logout, or check the name spelling in config.json.</td></tr>`; continue; }
+    const a = audit(c), d = ilvlDelta(c), rp = raidProg(c);
+    const ench = a.missEnch.length ? `<span class="pill bad" data-tip="${esc('<div class=tn>Missing enchants</div>' + a.missEnch.map(esc).join('<br>'))}">${a.missEnch.length} missing</span>` : `<span class="pill good">✓ all</span>`;
+    const gems = a.emptyGems.length ? `<span class="pill warn" data-tip="${esc('<div class=tn>Empty sockets</div>' + a.emptyGems.map(esc).join('<br>'))}">${a.emptyGems.length} empty</span>` : `<span class="muted">—</span>`;
+    const profs = (c.profs || []).filter((p) => p.kind === 'P').map((p) => `${esc(p.name)} <span class="muted">${p.skill ?? '?'}</span>`).join(', ') || '<span class="muted">—</span>';
+    const tal = (c.talents || []).map((t) => `${esc(t.name)}: ${t.pts}`).join('<br>');
+    h += `<tr>
+      <td>${charCell(c)}</td>
+      <td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td>
+      <td data-tip="${esc(tal)}"><b>${esc(topTree(c) || '—')}</b> <span class="muted">${talentStr(c)}</span></td>
+      <td class="num">${c.level ?? '—'}</td>
+      <td class="num"><b>${c.ilvl != null ? c.ilvl.toFixed(1) : '—'}</b></td>
+      <td class="num">${d == null ? '<span class="muted">—</span>' : `<span class="${d > 0 ? 'good' : d < 0 ? 'bad' : 'muted'}">${d > 0 ? '+' : ''}${d}</span>`}</td>
+      <td>${ench}</td>
+      <td>${gems}</td>
+      <td>${profs}</td>
+      ${raid ? `<td>${rp ? `<span class="bar"><i style="width:${rp.total ? (100 * rp.done / rp.total) : 0}%"></i></span>${rp.done}/${rp.total}` : '<span class="muted">0/–</span>'}</td>` : ''}
+      <td class="muted" title="${c.lastLogin ? new Date(c.lastLogin).toLocaleString() : ''}">${ago(c.lastLogin)}</td>
+    </tr>`;
+  }
+  return h + '</tbody></table>';
+}
+
+function gearTip(g, c) {
+  const slots = enchantSlots();
+  let t = `<div class="tn t-${esc(g.q)}">${esc(g.name || 'Unknown item')}</div><div class="tl">${esc(SLOT_NAME[g.slot] || g.slot)}${g.sub ? ' · ' + esc(g.sub) : ''}${g.ilvl != null ? ' · item level ' + g.ilvl : ''}</div>`;
+  if (g.ench) t += `<div class="good">✦ ${esc(g.ench)}</div>`; else if (needsEnchant(g, slots)) t += `<div class="bad">✦ No enchant</div>`;
+  if (g.temp) t += `<div class="muted">◈ ${esc(g.temp)}</div>`;
+  for (const s of g.sockets || []) t += s.gem ? `<div>◆ ${esc(s.gem)}</div>` : `<div class="warn">◇ Empty ${esc((s.type || '').toLowerCase())} socket</div>`;
+  if (g.set) t += `<div class="warn">${esc(g.set)}</div>`;
+  if (g.dur != null) t += `<div class="tl">Durability ${g.dur}%</div>`;
+  return t;
+}
+function viewGear() {
+  const list = sortList(filtered(), baseKeys);
+  const slots = enchantSlots();
+  let h = `<table><thead><tr>${th('Character', 'name')}${th('iLvl', 'ilvl', 'num')}${SLOTS.map(([, n]) => `<th class="nosort c" style="font-size:10px;padding:7px 2px">${n.replace(' ', '<br>')}</th>`).join('')}</tr></thead><tbody>`;
+  for (const c of list) {
+    const by = Object.fromEntries((c.gear || []).map((g) => [g.slot, g]));
+    h += `<tr><td>${charCell(c)}</td><td class="num"><b>${c.ilvl != null ? c.ilvl.toFixed(1) : '—'}</b></td>`;
+    for (const [s, n] of SLOTS) {
+      const g = by[s];
+      if (!g) { h += `<td class="gear c"><span class="slot empty">${c.missing ? '' : n.slice(0, 2)}</span></td>`; continue; }
+      const flags = (needsEnchant(g, slots) && !g.ench ? '<i class="flag e"></i>' : '') + ((g.sockets || []).some((x) => !x.gem) ? '<i class="flag g"></i>' : '');
+      const bg = g.icon ? `style="background-image:url('${esc(g.icon)}')"` : '';
+      h += `<td class="gear c"><a href="${itemUrl(g.id)}" target="_blank" rel="noopener" class="slot q-${esc(g.q)}" ${bg} data-tip="${esc(gearTip(g, c))}">${g.icon ? '' : esc(n.slice(0, 2))}${flags}<span class="il">${g.ilvl ?? ''}</span></a></td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+
+function raidList() {
+  const m = new Map();
+  for (const c of DATA.characters) for (const r of c.raids || []) {
+    const k = `${r.raid}|${r.mode}`;
+    const cur = m.get(k) || { raid: r.raid, mode: r.mode, bosses: new Map(), players: 0 };
+    cur.players += r.done > 0 ? 1 : 0;
+    for (const b of r.bosses) if (!cur.bosses.has(b.name)) cur.bosses.set(b.name, cur.bosses.size);
+    m.set(k, cur);
+  }
+  return [...m.entries()].sort((a, b) => b[1].players - a[1].players);
+}
+function raidProg(c) {
+  if (!state.raid) return null;
+  const [raid, mode] = state.raid.split('|');
+  return (c.raids || []).find((r) => r.raid === raid && r.mode === mode) || null;
+}
+function viewRaids() {
+  const rl = raidList();
+  if (!rl.length) return `<div class="empty-state">No raid kills recorded yet for this roster.</div>`;
+  const info = new Map(rl).get(state.raid) || rl[0][1];
+  const bosses = [...info.bosses.keys()];
+  const keys = { ...baseKeys, prog: (c) => raidProg(c)?.done ?? null };
+  const list = sortList(filtered().filter((c) => !c.missing), keys);
+  let h = `<table><thead><tr>${th('Character', 'name')}${th('Progress', 'prog')}${bosses.map((b) => `<th class="nosort c" style="white-space:normal;min-width:70px;font-size:11px">${esc(b)}</th>`).join('')}</tr></thead><tbody>`;
+  for (const c of list) {
+    const rp = raidProg(c);
+    const by = Object.fromEntries((rp?.bosses || []).map((b) => [b.name, b]));
+    h += `<tr><td>${charCell(c)}</td><td>${rp ? `<span class="bar"><i style="width:${rp.total ? 100 * rp.done / rp.total : 0}%"></i></span>${rp.done}/${rp.total}` : `<span class="muted">0/${bosses.length}</span>`}</td>`;
+    for (const b of bosses) {
+      const k = by[b];
+      h += k && k.kills ? `<td class="c"><span class="kill y" data-tip="${esc(`<div class=tn>${esc(b)}</div>${k.kills} kill${k.kills > 1 ? 's' : ''}<br><span class=tl>Last: ${k.last ? new Date(k.last).toLocaleDateString() + ' (' + ago(k.last) + ')' : '—'}</span>`)}">${k.kills}</span></td>` : `<td class="c"><span class="kill n">–</span></td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+
+function viewProfs() {
+  const names = new Map();
+  for (const c of members()) for (const p of c.profs || []) names.set(p.name, p.kind);
+  const cols = [...names.entries()].sort((a, b) => (a[1] === b[1] ? a[0].localeCompare(b[0]) : a[1] === 'P' ? -1 : 1)).map(([n]) => n);
+  if (!cols.length) return `<div class="empty-state">No profession data yet.</div>`;
+  const keys = { ...baseKeys };
+  cols.forEach((n, i) => keys['p' + i] = (c) => (c.profs || []).find((p) => p.name === n)?.skill ?? null);
+  const list = sortList(filtered().filter((c) => !c.missing), keys);
+  let h = `<table><thead><tr>${th('Character', 'name')}${cols.map((n, i) => th(esc(n), 'p' + i, 'num')).join('')}</tr></thead><tbody>`;
+  for (const c of list) {
+    h += `<tr><td>${charCell(c)}</td>`;
+    for (const n of cols) {
+      const p = (c.profs || []).find((x) => x.name === n);
+      h += p ? `<td class="num"><b class="${p.max && p.skill >= p.max ? 'good' : ''}">${p.skill ?? '?'}</b><span class="muted">/${p.max ?? '?'}</span></td>` : `<td class="num muted">·</td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+
+function renderRaidSel() {
+  const rl = raidList();
+  const sel = $('#raidSel');
+  if (!rl.length) { sel.style.display = 'none'; state.raid = null; return; }
+  if (!state.raid || !rl.some(([k]) => k === state.raid)) state.raid = rl[0][0];
+  sel.style.display = state.view === 'raids' || state.view === 'overview' ? '' : 'none';
+  sel.innerHTML = rl.map(([k, v]) => `<option value="${esc(k)}" ${k === state.raid ? 'selected' : ''}>${esc(v.raid)}${v.mode ? ' (' + esc(v.mode) + ')' : ''}</option>`).join('');
+}
+
+function render() {
+  renderHeader(); renderTiles(); renderRaidSel();
+  document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view));
+  const v = { overview: viewOverview, gear: viewGear, raids: viewRaids, profs: viewProfs }[state.view];
+  const list = filtered();
+  $('#table').innerHTML = list.length ? v() : `<div class="empty-state">${DATA.characters.length ? 'No characters match.' : 'No characters loaded. Check config.json and the workflow log.'}</div>`;
+  const hash = new URLSearchParams({ team: state.team, view: state.view }).toString();
+  try { history.replaceState(null, '', '#' + hash); } catch {}
+}
+
+// ---------- events ----------
+function wire() {
+  $('#teams').addEventListener('click', (e) => { const b = e.target.closest('[data-team]'); if (b) { state.team = b.dataset.team; render(); } });
+  $('#views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { state.view = b.dataset.v; state.sort = null; render(); } });
+  $('#table').addEventListener('click', (e) => {
+    const t = e.target.closest('th[data-sort]'); if (!t) return;
+    const k = t.dataset.sort;
+    if (state.sort === k) state.dir *= -1; else { state.sort = k; state.dir = ['name', 'cls', 'role', 'talents', 'login'].includes(k) ? 1 : -1; }
+    render();
+  });
+  $('#q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
+  $('#classSel').addEventListener('change', (e) => { state.cls = e.target.value; render(); });
+  $('#roleSel').addEventListener('change', (e) => { state.role = e.target.value; render(); });
+  $('#raidSel').addEventListener('change', (e) => { state.raid = e.target.value; render(); });
+
+  const tip = $('#tip');
+  document.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (!el || !el.dataset.tip) { tip.style.display = 'none'; return; } tip.innerHTML = el.dataset.tip; tip.style.display = 'block'; });
+  document.addEventListener('mousemove', (e) => {
+    if (tip.style.display !== 'block') return;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+
+  const dlg = $('#settings');
+  const drawChecks = () => {
+    const cur = enchantSlots();
+    $('#slotChecks').innerHTML = ENCHANTABLE.map((s) => `<label><input type="checkbox" value="${s}" ${cur.includes(s) ? 'checked' : ''}> ${SLOT_NAME[s]}</label>`).join('');
+  };
+  $('#settingsBtn').addEventListener('click', () => { drawChecks(); dlg.showModal(); });
+  $('#slotChecks').addEventListener('change', () => { store.set('audit.enchantSlots', [...document.querySelectorAll('#slotChecks input:checked')].map((i) => i.value)); render(); });
+  $('#resetSlots').addEventListener('click', () => { try { localStorage.removeItem('audit.enchantSlots'); } catch {} drawChecks(); render(); });
+  $('#closeSettings').addEventListener('click', () => dlg.close());
+}
+
+(async () => {
+  try {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (p.get('view')) state.view = p.get('view');
+    await load();
+    if (p.get('team') && (p.get('team') === '__all' || DATA.teams?.[p.get('team')])) state.team = p.get('team');
+    wire(); render();
+  } catch (err) {
+    $('#meta').textContent = '';
+    $('#table').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+  }
+})();
+})();
+</script>
+</body>
+</html>
