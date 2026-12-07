@@ -17,6 +17,7 @@ const API = process.env.BLIZZARD_API_BASE || `https://${region}.api.blizzard.com
 const NS = {
   profile: process.env.BLIZZARD_PROFILE_NS || `profile-forever-${region}`,
   static: process.env.BLIZZARD_STATIC_NS || `static-forever-${region}`,
+  classic: `static-classic1x-${region}`, // fallback: Forever's item data is missing many old Classic items
 };
 const CLASS_BY_ID = { 1: 'Warrior', 2: 'Paladin', 3: 'Hunter', 4: 'Rogue', 5: 'Priest', 7: 'Shaman', 8: 'Mage', 9: 'Warlock', 11: 'Druid' };
 
@@ -118,12 +119,14 @@ const itemCache = await readJSON(cacheFile, {});
 const WEEK = 7 * 864e5;
 async function itemInfo(id) {
   const c = itemCache[id];
-  if (c && (!c.miss || Date.now() - c.t < WEEK)) return c;
-  const [item, media] = await Promise.all([api(`/data/wow/item/${id}`, 'static'), api(`/data/wow/media/item/${id}`, 'static')]);
-  const icon = media?.assets?.find((a) => a.key === 'icon')?.value || null;
+  if (c && c.v === 2 && (!c.miss || Date.now() - c.t < WEEK)) return c;
+  const [item0, media] = await Promise.all([api(`/data/wow/item/${id}`, 'static'), c?.icon ? null : api(`/data/wow/media/item/${id}`, 'static')]);
+  let item = item0, src = 'forever';
+  if (!item) { item = await api(`/data/wow/item/${id}`, 'classic'); src = 'classic'; }
+  const icon = c?.icon || media?.assets?.find((a) => a.key === 'icon')?.value || null;
   itemCache[id] = item
-    ? { l: item.level ?? null, inv: item.inventory_type?.type || null, sub: item.item_subclass?.name || null, icon }
-    : { miss: true, t: Date.now(), icon };
+    ? { v: 2, l: item.level ?? null, inv: item.inventory_type?.type || null, sub: item.item_subclass?.name || null, icon, src }
+    : { v: 2, miss: true, t: Date.now(), icon };
   return itemCache[id];
 }
 
