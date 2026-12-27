@@ -71,6 +71,12 @@
         "class": "Hunter",
         "role": "DPS",
         "bench": true
+      },
+      {
+        "char": "Ghost Wolfin",
+        "class": "Shaman",
+        "role": "DPS",
+        "bench": true
       }
     ],
     "Group B": [
