@@ -65,6 +65,12 @@
         "char": "Los Kalos",
         "class": "Rogue",
         "role": "DPS"
+      },
+      {
+        "char": "Arabika",
+        "class": "Hunter",
+        "role": "DPS",
+        "bench": true
       }
     ],
     "Group B": [
