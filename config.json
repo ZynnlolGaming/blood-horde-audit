@@ -60,6 +60,11 @@
         "char": "Sicck Notfound",
         "class": "Druid",
         "role": "Tank"
+      },
+      {
+        "char": "Los Kalos",
+        "class": "Rogue",
+        "role": "DPS"
       }
     ],
     "Group B": [
