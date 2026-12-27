@@ -71,6 +71,12 @@
         "class": "Shaman",
         "role": "DPS",
         "bench": true
+      },
+      {
+        "char": "Arabika Pewpew",
+        "class": "Hunter",
+        "role": "DPS",
+        "bench": true
       }
     ],
     "Group B": [
