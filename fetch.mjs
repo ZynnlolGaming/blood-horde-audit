@@ -255,6 +255,41 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
+// ---------- one-time check: any retail-style route with per-boss raid kills? ----------
+const debugDump = {};
+{
+  const slug = 'brain-required';
+  const tryGet = async (url) => {
+    try { const r = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } }); const t = await r.text(); return { status: r.status, len: t.length, body: t }; }
+    catch (e) { return { status: 0, len: 0, body: String(e) }; }
+  };
+  const base = `${API}/profile/wow/character/${encodeURIComponent(slug)}`;
+  for (const ns of [`profile-${region}`, `profile-classic-${region}`, `profile-classic1x-${region}`, `profile-forever-${region}`]) {
+    const r = await tryGet(`${base}/encounters/raids?namespace=${ns}&locale=${locale}`);
+    debugDump['raids@' + ns] = { status: r.status, len: r.len, body: r.body.slice(0, 1500) };
+  }
+  // full statistics: every name that mentions a Forever raid or boss
+  const st = await tryGet(`${base}/achievements/statistics?namespace=${NS.profile}&locale=${locale}`);
+  const names = [...st.body.matchAll(/"name":"([^"]+)"/g)].map((m) => m[1]);
+  debugDump.statistics = { status: st.status, len: st.len, raidish: names.filter((n) => /Barrow|Hyjal|Onyxia|raid|Sonya|Wild King|Bandalar|Deepscar|Khalith|Amethrax|Ravus|Tangleclaw|Well of Sorrow|Del'lynar|Umbrinoth|Gloomlurker|Kathris|Minderel|Council|Sylvestris|Gharalis|Ancient of Decay|Battalion|Nythus/i.test(n)) };
+  // achievements incl. criteria (retail shows per-boss criteria on raid achievements)
+  const ach = await tryGet(`${base}/achievements?namespace=${NS.profile}&locale=${locale}`);
+  let achJson = null; try { achJson = JSON.parse(ach.body); } catch {}
+  const list = achJson?.achievements || [];
+  debugDump.achievements = { status: ach.status, total: list.length, sample: list.slice(0, 3), raidish: list.filter((a) => /Barrow|Hyjal|Onyxia|Conqueror|Wild|raid/i.test(JSON.stringify(a))).slice(0, 10) };
+  // static achievement index: find Forever raid achievements (Legacy challenges) and their criteria
+  const idx = await tryGet(`${API}/data/wow/achievement/index?namespace=${NS.static}&locale=${locale}`);
+  let ij = null; try { ij = JSON.parse(idx.body); } catch {}
+  const raidAch = (ij?.achievements || []).filter((a) => /Barrow|Hyjal|Onyxia|Conqueror|Wild|Warden|Prison/i.test(a.name || ''));
+  debugDump.achievementIndex = { status: idx.status, count: (ij?.achievements || []).length, raidAch };
+  for (const a of raidAch.slice(0, 6)) {
+    const one = await tryGet(`${API}/data/wow/achievement/${a.id}?namespace=${NS.static}&locale=${locale}`);
+    debugDump['ach_' + a.id] = { status: one.status, body: one.body.slice(0, 3000) };
+    const mine = list.find((x) => x.id === a.id);
+    debugDump['mine_' + a.id] = mine || null;
+  }
+}
+
 // ---------- load characters ----------
 const chars = await pool([...members.values()], 4, async (m) => {
   const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
@@ -335,6 +370,7 @@ const out = {
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
+await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);
