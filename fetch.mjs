@@ -242,6 +242,21 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
+// ---------- one-time raw dump: which endpoints carry raid kills in Forever? ----------
+const DEBUG_SLUGS = ['brain-required', 'khancha-kc', 'taynaja-asd'];
+const debugDump = {};
+for (const slug of DEBUG_SLUGS) {
+  const base = `/profile/wow/character/${encodeURIComponent(slug)}`;
+  const paths = ['/encounters', '/encounters/raids', '/encounters/dungeons', '/achievements', '/achievements/statistics', '/quests/completed', ''];
+  debugDump[slug] = {};
+  for (const sub of paths) {
+    const url = `${API}${base}${sub}?namespace=${NS.profile}&locale=${locale}`;
+    let status = 0, body = null;
+    try { const r = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } }); status = r.status; body = await r.text(); } catch (e) { body = String(e); }
+    debugDump[slug][sub || '/'] = { status, body: (body || '').slice(0, 6000) };
+  }
+}
+
 // ---------- load characters ----------
 const chars = await pool([...members.values()], 4, async (m) => {
   const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
@@ -321,6 +336,7 @@ const out = {
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
+await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);
