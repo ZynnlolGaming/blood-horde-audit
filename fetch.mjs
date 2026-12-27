@@ -220,6 +220,10 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
+// ---------- one-time raw dump (to see which hit/stat fields Forever exposes) ----------
+const DEBUG_SLUGS = new Set(['strawhats-nika', 'dechimon-diddyx', 'jdaii-zzs']);
+const debugDump = {};
+
 // ---------- load characters ----------
 const chars = await pool([...members.values()], 4, async (m) => {
   const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
@@ -232,10 +236,11 @@ const chars = await pool([...members.values()], 4, async (m) => {
     return { slug: m.slug, name: cap(fn), surname: ln.length ? cap(ln.join('-')) : null, cls: m.rosterClass || t.cls || null, level: m.rosterLevel || null, rank: m.rank,
       role: resolveRole(m.slug, m.rosterClass || t.cls, []), note: t.note || null, bench: t.bench || false, missing: true };
   }
-  const [eq, sp, pr, rd, md] = await Promise.all([
+  const [eq, sp, pr, rd, md, st] = await Promise.all([
     api(`${base}/equipment`), api(`${base}/specializations`), api(`${base}/professions`),
-    api(`${base}/encounters/raids`), api(`${base}/character-media`),
+    api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`),
   ]);
+  if (DEBUG_SLUGS.has(m.slug)) debugDump[m.slug] = { statistics: st, equipment: (eq?.equipped_items || []).map(({ slot, name, stats, spells, enchantments, set }) => ({ slot: slot?.type, name, stats, spells, enchantments, set })), specializations: sp };
   const gear = normGear(eq);
   for (const g of gear) {
     if (!g.id) continue;
@@ -297,6 +302,7 @@ const out = {
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
+await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);
