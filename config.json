@@ -55,6 +55,11 @@
         "char": "Tsubiz th",
         "class": "Priest",
         "role": "DPS"
+      },
+      {
+        "char": "Sicck Notfound",
+        "class": "Druid",
+        "role": "Tank"
       }
     ],
     "Group B": [
