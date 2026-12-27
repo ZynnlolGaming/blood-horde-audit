@@ -10,11 +10,6 @@
   "teams": {
     "Group A": [
       {
-        "char": "Strawhats Nika",
-        "class": "Warrior",
-        "role": "Tank"
-      },
-      {
         "char": "Brain Required",
         "class": "Paladin",
         "role": "Tank"
