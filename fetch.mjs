@@ -255,39 +255,40 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
-// ---------- one-time check: any retail-style route with per-boss raid kills? ----------
-const debugDump = {};
-{
-  const slug = 'brain-required';
-  const tryGet = async (url) => {
-    try { const r = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } }); const t = await r.text(); return { status: r.status, len: t.length, body: t }; }
-    catch (e) { return { status: 0, len: 0, body: String(e) }; }
-  };
-  const base = `${API}/profile/wow/character/${encodeURIComponent(slug)}`;
-  for (const ns of [`profile-${region}`, `profile-classic-${region}`, `profile-classic1x-${region}`, `profile-forever-${region}`]) {
-    const r = await tryGet(`${base}/encounters/raids?namespace=${ns}&locale=${locale}`);
-    debugDump['raids@' + ns] = { status: r.status, len: r.len, body: r.body.slice(0, 1500) };
+// ---------- per-boss raid kills (Conqueror achievements list every boss with a lifetime kill count) ----------
+const RAID_ACH = { hs: [62034, 64019], bd: [62035, 64020] };
+const BOSSES = {}; // key -> [{ name, crit: { achId: criteriaId } }]
+for (const [key, ids] of Object.entries(RAID_ACH)) {
+  const lists = [];
+  for (const id of ids) {
+    const a = await api(`/data/wow/achievement/${id}`, 'static');
+    lists.push({ id, kids: a?.criteria?.child_criteria || [] });
   }
-  // full statistics: every name that mentions a Forever raid or boss
-  const st = await tryGet(`${base}/achievements/statistics?namespace=${NS.profile}&locale=${locale}`);
-  const names = [...st.body.matchAll(/"name":"([^"]+)"/g)].map((m) => m[1]);
-  debugDump.statistics = { status: st.status, len: st.len, raidish: names.filter((n) => /Barrow|Hyjal|Onyxia|raid|Sonya|Wild King|Bandalar|Deepscar|Khalith|Amethrax|Ravus|Tangleclaw|Well of Sorrow|Del'lynar|Umbrinoth|Gloomlurker|Kathris|Minderel|Council|Sylvestris|Gharalis|Ancient of Decay|Battalion|Nythus/i.test(n)) };
-  // achievements incl. criteria (retail shows per-boss criteria on raid achievements)
-  const ach = await tryGet(`${base}/achievements?namespace=${NS.profile}&locale=${locale}`);
-  let achJson = null; try { achJson = JSON.parse(ach.body); } catch {}
-  const list = achJson?.achievements || [];
-  debugDump.achievements = { status: ach.status, total: list.length, sample: list.slice(0, 3), raidish: list.filter((a) => /Barrow|Hyjal|Onyxia|Conqueror|Wild|raid/i.test(JSON.stringify(a))).slice(0, 10) };
-  // static achievement index: find Forever raid achievements (Legacy challenges) and their criteria
-  const idx = await tryGet(`${API}/data/wow/achievement/index?namespace=${NS.static}&locale=${locale}`);
-  let ij = null; try { ij = JSON.parse(idx.body); } catch {}
-  const raidAch = (ij?.achievements || []).filter((a) => /Barrow|Hyjal|Onyxia|Conqueror|Wild|Warden|Prison/i.test(a.name || ''));
-  debugDump.achievementIndex = { status: idx.status, count: (ij?.achievements || []).length, raidAch };
-  for (const a of raidAch.slice(0, 6)) {
-    const one = await tryGet(`${API}/data/wow/achievement/${a.id}?namespace=${NS.static}&locale=${locale}`);
-    debugDump['ach_' + a.id] = { status: one.status, body: one.body.slice(0, 3000) };
-    const mine = list.find((x) => x.id === a.id);
-    debugDump['mine_' + a.id] = mine || null;
+  const main = lists.find((l) => l.kids.length) || { kids: [] };
+  BOSSES[key] = main.kids.map((k, i) => {
+    const crit = {};
+    for (const l of lists) if (l.kids[i]) crit[l.id] = l.kids[i].id;
+    return { name: k.description || `Boss ${i + 1}`, crit };
+  });
+}
+log(`Raid boss lists: Hyjal ${BOSSES.hs.length}, Barrow Deeps ${BOSSES.bd.length}`);
+function bossKills(achs) {
+  if (!achs) return null;
+  const byId = new Map((achs.achievements || []).map((a) => [a.id, a]));
+  const out = {};
+  for (const [key, ids] of Object.entries(RAID_ACH)) {
+    const mine = ids.map((id) => byId.get(id)).filter(Boolean);
+    out[key] = BOSSES[key].map((b) => {
+      let best = 0;
+      for (const a of mine) {
+        const cid = b.crit[a.id];
+        const kid = (a.criteria?.child_criteria || []).find((k) => k.id === cid);
+        if (kid) best = Math.max(best, kid.amount ?? (kid.is_completed ? 1 : 0));
+      }
+      return best;
+    });
   }
+  return out;
 }
 
 // ---------- load characters ----------
@@ -302,9 +303,9 @@ const chars = await pool([...members.values()], 4, async (m) => {
     return { slug: m.slug, name: cap(fn), surname: ln.length ? cap(ln.join('-')) : null, cls: m.rosterClass || t.cls || null, level: m.rosterLevel || null, rank: m.rank,
       role: resolveRole(m.slug, m.rosterClass || t.cls, []), note: t.note || null, status: t.status || null, bench: t.bench || false, missing: true };
   }
-  const [eq, sp, pr, rd, md, st, as] = await Promise.all([
+  const [eq, sp, pr, rd, md, st, as, ac] = await Promise.all([
     api(`${base}/equipment`), api(`${base}/specializations`), api(`${base}/professions`),
-    api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`), api(`${base}/achievements/statistics`),
+    api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`), api(`${base}/achievements/statistics`), api(`${base}/achievements`),
   ]);
   const gear = normGear(eq);
   for (const g of gear) {
@@ -337,6 +338,7 @@ const chars = await pool([...members.values()], 4, async (m) => {
     raids: normRaids(rd),
     stats: normStats(st),
     rstats: raidStats(as),
+    bk: bossKills(ac),
     gear,
     avatar,
     note: teamInfo[m.slug]?.note || null,
@@ -358,6 +360,37 @@ for (const c of chars) {
   history[c.slug] = h;
 }
 
+// ---------- weekly raid kills: lifetime counts minus a snapshot from just before the weekly reset ----------
+function lastResetTs(now = Date.now()) {
+  const eu = region === 'eu';
+  const day = eu ? 3 : 2, hour = eu ? 4 : 15; // UTC: US Tue 15:00, EU Wed 04:00
+  const d = new Date(now);
+  const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour));
+  r.setUTCDate(r.getUTCDate() - ((r.getUTCDay() - day + 7) % 7));
+  if (r.getTime() > now) r.setUTCDate(r.getUTCDate() - 7);
+  return r.getTime();
+}
+const weekFile = path.join(DATA, 'raid-weeks.json');
+const wk = await readJSON(weekFile, { weekStart: 0, base: {}, baseAt: {}, last: {}, lastAt: {} });
+const ws = lastResetTs();
+const nowTs = Date.now();
+if (wk.weekStart !== ws) {
+  // New week: the newest snapshot taken before the reset becomes this week's starting point.
+  const base = {}, baseAt = {};
+  for (const [slug, snap] of Object.entries(wk.last || {})) {
+    if ((wk.lastAt?.[slug] || 0) <= ws) { base[slug] = snap; baseAt[slug] = wk.lastAt[slug]; }
+  }
+  Object.assign(wk, { weekStart: ws, base, baseAt });
+}
+for (const c of chars) {
+  if (!c.bk) continue;
+  if (!wk.base[c.slug]) { wk.base[c.slug] = c.bk; wk.baseAt[c.slug] = nowTs; } // first time we see them: start counting now
+  const b = wk.base[c.slug];
+  c.wk = { since: Math.max(wk.baseAt[c.slug] || ws, ws) };
+  for (const key of Object.keys(c.bk)) c.wk[key] = c.bk[key].map((n, i) => Math.max(0, n - (b[key]?.[i] || 0)));
+  wk.last[c.slug] = c.bk; wk.lastAt[c.slug] = nowTs;
+}
+
 // ---------- write ----------
 await fs.mkdir(DATA, { recursive: true });
 const out = {
@@ -367,10 +400,12 @@ const out = {
   guild: guildInfo ? { name: guildInfo.name, faction: guildInfo.faction?.name, members: guildInfo.member_count, ruleset: guildInfo.ruleset?.name || null } : { name: cfg.guild },
   teams,
   enchantSlots: cfg.enchantSlots || [],
+  weekStart: ws,
+  raidBosses: Object.fromEntries(Object.entries(BOSSES).map(([k, v]) => [k, v.map((b) => b.name)])),
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
-await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
+await fs.writeFile(weekFile, JSON.stringify(wk));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);

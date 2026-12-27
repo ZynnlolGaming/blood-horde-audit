@@ -573,7 +573,17 @@ function lastReset(now = Date.now()) {
   if (r.getTime() > now) r.setUTCDate(r.getUTCDate() - 7);
   return r.getTime();
 }
+function bossWeek(c, raid) {
+  // per-boss kills this week (from Conqueror achievement counts), for Barrow Deeps and Hyjal
+  const names = DATA.raidBosses?.[raid.key];
+  if (!names || !c.wk || !c.wk[raid.key] || !c.bk) return null;
+  const week = c.wk[raid.key], life = c.bk[raid.key];
+  const done = week.filter((n) => n > 0).length;
+  return { names, week, life, done, total: names.length, ever: life.filter((n) => n > 0).length, since: c.wk.since };
+}
 function lockout(c, raid, since = lastReset()) {
+  const bw = bossWeek(c, raid);
+  if (bw) return { state: bw.done >= bw.total ? 'c' : bw.done > 0 ? 'e' : 'n', bw };
   const rs = c.rstats || [];
   const kill = rs.find((x) => raid.re.test(x.n) && /kills/i.test(x.n));
   const entered = rs.find((x) => new RegExp(`Total ${raid.size}-player raids entered`, 'i').test(x.n));
@@ -581,9 +591,23 @@ function lockout(c, raid, since = lastReset()) {
   const went = !!(entered && entered.t && entered.t >= since);
   return { state: cleared ? 'c' : went ? 'e' : 'n', kill, entered };
 }
+function bossTip(c, raid, bw) {
+  const partial = bw.since > lastReset() + 60e3;
+  let t = `<div class=tn>${esc(raid.name)} (${raid.size}-man): ${bw.done}/${bw.total} this week</div>`;
+  t += bw.names.map((n, i) => {
+    const w = bw.week[i], l = bw.life[i];
+    return `<div>${w > 0 ? '<span class=good>✓</span>' : '<span class=muted>·</span>'} ${esc(n)} <span class=tl>${w > 1 ? `×${w} ` : ''}(${l} total)</span></div>`;
+  }).join('');
+  t += `<div class=tl style="margin-top:4px">All-time: ${bw.ever}/${bw.total} bosses killed at least once.${partial ? `<br>Counting since ${new Date(bw.since).toLocaleString()} (tracking started mid-week).` : ''}</div>`;
+  return t;
+}
 function lockBadge(c, raid, withName) {
   if (c.missing || !c.rstats) return `<span class="lk lk-n">${withName ? raid.short : '·'}</span>`;
   const L = lockout(c, raid);
+  if (L.bw) {
+    const label = withName ? `${raid.short} ${L.bw.done}/${L.bw.total}` : `${L.bw.done}/${L.bw.total}`;
+    return `<span class="lk lk-${L.state}" data-tip="${esc(bossTip(c, raid, L.bw))}">${label}</span>`;
+  }
   const label = withName ? raid.short : L.state === 'c' ? '✓' : L.state === 'e' ? '…' : '–';
   const when = (t) => (t ? `${new Date(t).toLocaleString()} (${ago(t)})` : 'never');
   const tip = `<div class=tn>${esc(raid.name)} (${raid.size}-man)</div>` +
@@ -593,22 +617,22 @@ function lockBadge(c, raid, withName) {
 }
 function viewLockouts() {
   const since = lastReset(), next = since + 7 * 864e5;
-  const list = sortList(filtered().filter((c) => !c.missing), { ...baseKeys, ...Object.fromEntries(RAIDS.map((r) => ['lk_' + r.key, (c) => ({ c: 2, e: 1, n: 0 }[lockout(c, r, since).state])])) });
+  const list = sortList(filtered().filter((c) => !c.missing), { ...baseKeys, ...Object.fromEntries(RAIDS.map((r) => ['lk_' + r.key, (c) => { const L = lockout(c, r, since); return L.bw ? L.bw.done : ({ c: 2, e: 1, n: 0 }[L.state]); }])) });
   const counted = list.filter((c) => !c.bench);
   const summary = RAIDS.map((r) => {
     const cl = counted.filter((c) => lockout(c, r, since).state === 'c').length;
     const en = counted.filter((c) => lockout(c, r, since).state === 'e').length;
-    return `<span>${esc(r.name)}: <b class="good">${cl}</b> cleared${en ? `, <b class="warn">${en}</b> entered` : ''} / ${counted.length}</span>`;
+    return `<span>${esc(r.name)}: <b class="good">${cl}</b> full clear${en ? `, <b class="warn">${en}</b> partial` : ''} / ${counted.length}</span>`;
   }).join('');
   const nextIn = Math.max(0, next - Date.now());
   let h = `<div class="resetbar"><span>This week started <b>${new Date(since).toLocaleString()}</b> · next reset in <b>${Math.floor(nextIn / 864e5)}d ${Math.floor((nextIn % 864e5) / 36e5)}h</b></span>${summary}</div>`;
-  h += `<div class="muted" style="font-size:12px;padding:7px 12px;border-bottom:1px solid var(--line)"><span class="lk lk-c">✓</span> Cleared: end boss killed this week · <span class="lk lk-e">…</span> Entered this week but end boss not killed · <span class="lk lk-n">–</span> Not this week. Blizzard only records the <b>end boss</b> of each raid (Sonya Darkhallow, The Wild King, Onyxia), so exact counts like 7/9 aren't available. Updates when the player logs out.</div>`;
+  h += `<div class="muted" style="font-size:12px;padding:7px 12px;border-bottom:1px solid var(--line)"><span class="lk lk-c">8/8</span> full clear · <span class="lk lk-e">5/8</span> some bosses killed · <span class="lk lk-n">0/8</span> none this week. Hover a badge to see which bosses. Barrow Deeps counts the 8 main bosses (not hidden Umbrinoth). Updates when the player logs out. ${(() => { const t = DATA.characters.map((c) => c.wk?.since || 0).filter(Boolean); const first = t.length ? Math.min(...t) : 0; return first > lastReset() + 60e3 ? `<b class="warn">Boss tracking started ${new Date(first).toLocaleString()}, so kills before that this week aren't counted. Full weeks start from the next reset.</b>` : ''; })()}</div>`;
   h += `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${RAIDS.map((r) => th(`${esc(r.name)} <span class="muted">(${r.size})</span>`, 'lk_' + r.key, 'c')).join('')}${th('Last login', 'login')}</tr></thead><tbody>`;
   for (const c of list) {
     h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td>`;
     for (const r of RAIDS) {
       const L = lockout(c, r, since);
-      const txt = L.state === 'c' ? 'Cleared' : L.state === 'e' ? 'Entered' : '—';
+      const txt = L.bw ? (L.state === 'c' ? 'Full clear' : L.state === 'e' ? `${L.bw.done} boss${L.bw.done > 1 ? 'es' : ''}` : '—') : L.state === 'c' ? 'Cleared' : L.state === 'e' ? 'Entered' : '—';
       h += `<td class="c">${lockBadge(c, r, false)} <span class="${L.state === 'c' ? 'good' : L.state === 'e' ? 'warn' : 'muted'}" style="font-size:12px">${txt}</span></td>`;
     }
     h += `<td class="muted">${ago(c.lastLogin)}</td></tr>`;
