@@ -10,6 +10,13 @@
 
 const CLASSES = ['Warrior', 'Paladin', 'Hunter', 'Rogue', 'Priest', 'Shaman', 'Mage', 'Warlock', 'Druid'];
 const ROLES = ['Tank', 'Healer', 'DPS', 'Melee', 'Ranged'];
+const STATUSES = ['Main', 'Trial', 'Sub', 'Bench'];
+const entrySlug = (e) => slugify(typeof e === 'string' ? e : e.char);
+function setStatus(entry, status) {
+  delete entry.bench;
+  if (!status || status === 'Main') delete entry.status;
+  else entry.status = status;
+}
 const slugify = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 
 export default {
@@ -75,9 +82,35 @@ function applyChange(cfg, { action, team, player, slug }) {
     if (player.role) entry.role = player.role;
     const note = String(player.note || '').trim().slice(0, 60);
     if (note) entry.note = note;
-    if (player.bench) entry.bench = true;
+    const status = player.status || (player.bench ? 'Bench' : 'Main');
+    if (!STATUSES.includes(status)) throw new Error('Unknown status.');
+    setStatus(entry, status);
     list.push(entry);
     return `Add ${name} to ${t}`;
+  }
+  if (action === 'update') {
+    const list = cfg.teams[team];
+    if (!list) throw new Error('That group does not exist.');
+    const i = list.findIndex((e) => entrySlug(e) === slug);
+    if (i < 0) throw new Error('That player is not in this group anymore.');
+    const entry = typeof list[i] === 'string' ? { char: list[i] } : list[i];
+    const f = player || {};
+    const changes = [];
+    if ('note' in f) {
+      const note = String(f.note || '').trim().slice(0, 60);
+      if (note) entry.note = note; else delete entry.note;
+      changes.push('note');
+    }
+    if ('role' in f && f.role) {
+      if (!ROLES.includes(f.role)) throw new Error('Unknown role.');
+      entry.role = f.role; changes.push('role');
+    }
+    if ('status' in f) {
+      if (!STATUSES.includes(f.status)) throw new Error('Unknown status.');
+      setStatus(entry, f.status); changes.push('status');
+    }
+    list[i] = entry;
+    return `Update ${entry.char} in ${team} (${changes.join(', ') || 'no change'})`;
   }
   if (action === 'remove') {
     const list = cfg.teams[team];

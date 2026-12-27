@@ -93,6 +93,12 @@
   .btn.danger { background: #3a1716; border-color: #6b2522; color: #ffb4ae; }
   .rm { margin-left: 8px; background: none; border: 1px solid #6b2522; color: #ff8f87; border-radius: 6px; font-size: 11px; padding: 1px 6px; cursor: pointer; }
   .rm:hover { background: #3a1716; }
+  .ed { margin-left: 6px; background: none; border: 1px solid #5c4615; color: #f0d08a; border-radius: 6px; font-size: 11px; padding: 1px 6px; cursor: pointer; }
+  .ed:hover { background: #33270f; }
+  .st { display: inline-block; margin-left: 6px; font-size: 10px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); vertical-align: 1px; }
+  .st-Trial { background: #132a3a; border-color: #1f4d6b; color: #8fd0ff; }
+  .st-Sub { background: #33270f; border-color: #634a14; color: #f0c674; }
+  .st-Bench { background: #22252d; border-color: #3a404d; color: #a7adba; }
   .form { display: grid; gap: 10px; margin: 12px 0; }
   .form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
   .form input[type=text], .form input[type=password], .form select { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 16px; }
@@ -137,7 +143,7 @@
     <button class="btn" id="editBtn" title="Add or remove players">✎ Edit roster</button>
   </div>
   <div class="editbar" id="editbar">
-    <b>Editing roster</b><span>Click ✕ next to a name to remove them from this group.</span>
+    <b>Editing roster</b><span>✎ edits a player's note, status or role · ✕ removes them from this group.</span>
     <div class="spacer"></div>
     <button class="btn primary" id="addBtn">＋ Add player</button>
     <button class="btn" id="doneEdit">Done</button>
@@ -169,9 +175,22 @@
       <label>Role<select id="aRole"><option>Tank</option><option>Healer</option><option selected>DPS</option><option>Melee</option><option>Ranged</option></select></label>
       <label>Note (optional)<input type="text" id="aNote" maxlength="60" placeholder="3rd healer"></label>
     </div>
-    <label class="chk"><input type="checkbox" id="aBench"> Bench (backup player)</label>
+    <label>Status<select id="aStatus"><option>Main</option><option>Trial</option><option>Sub</option><option>Bench</option></select></label>
     <div class="err" id="addErr"></div>
     <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit" id="addSave">Add</button></div>
+  </form>
+</dialog>
+<dialog id="edDlg">
+  <h3 id="edTitle">Edit player</h3>
+  <form class="form" id="edForm">
+    <label>Note (orange text under the name)<input type="text" id="eNote" maxlength="60" placeholder="3rd tank"></label>
+    <div class="row2">
+      <label>Status<select id="eStatus"><option>Main</option><option>Trial</option><option>Sub</option><option>Bench</option></select></label>
+      <label>Role<select id="eRole"><option>Tank</option><option>Healer</option><option>Melee</option><option>Ranged</option></select></label>
+    </div>
+    <div class="muted" style="font-size:12px">Sub and Bench players are listed last and not counted in the group's totals.</div>
+    <div class="err" id="edErr"></div>
+    <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit" id="edSave">Save</button></div>
   </form>
 </dialog>
 <dialog id="rmDlg">
@@ -342,7 +361,7 @@ function renderTiles() {
   const maxL = lvls.length ? Math.max(...lvls) : 0;
   const atMax = lvls.filter((l) => l === maxL).length;
   $('#tiles').innerHTML = `
-    <div class="tile"><div class="k">Members</div><div class="v">${all.length}${missing ? ` <small>${missing} not on API yet</small>` : ''}${benchN ? ` <small>+${benchN} bench</small>` : ''}</div></div>
+    <div class="tile"><div class="k">Members</div><div class="v">${all.length}${missing ? ` <small>${missing} not on API yet</small>` : ''}${benchN ? ` <small>+${benchN} sub/bench</small>` : ''}</div></div>
     <div class="tile"><div class="k">Average item level</div><div class="v">${avg}</div></div>
     <div class="tile"><div class="k">At level ${maxL || '—'}</div><div class="v">${atMax}<small> / ${list.length}</small></div></div>
     <div class="tile"><div class="k">Composition</div><div class="comp">${Object.entries(roles).map(([r, n]) => `<span title="${r}">${ROLE_ICON[r]} ${n}</span>`).join('')}</div></div>
@@ -352,9 +371,11 @@ function renderTiles() {
 
 // ---------- sorting helper ----------
 const ROLE_ORDER = { Tank: 0, Healer: 1, Melee: 2, Ranged: 3 };
+const STATUS_RANK = { Main: 0, Trial: 1, Sub: 2, Bench: 3 };
+const statusRank = (c) => STATUS_RANK[c.status || (c.bench ? 'Bench' : 'Main')] ?? 0;
 function sortList(list, keyFns) {
   if (!state.sort || !keyFns[state.sort]) return [...list].sort((a, b) =>
-    (a.bench - b.bench) || ((ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9)) || fullName(a).localeCompare(fullName(b)));
+    (statusRank(a) - statusRank(b)) || ((ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9)) || fullName(a).localeCompare(fullName(b)));
   const f = keyFns[state.sort];
   return [...list].sort((a, b) => {
     const x = f(a), y = f(b);
@@ -371,8 +392,9 @@ function charCell(c) {
   const av = c.avatar ? `<img class="av" src="${esc(c.avatar)}" alt="" loading="lazy">` : `<div class="av"></div>`;
   let sub = c.pending ? `${esc(c.cls || '')} · <span class="warn">just added, data loads in a few minutes</span>` : c.missing ? `${esc(c.cls || '')} · <span class="bad">not on API yet</span>` : `${esc(c.race || '')} ${esc(c.cls || '')}${c.rank != null ? ` · rank ${c.rank}` : ' · not in guild'}`;
   if (c.note) sub += ` · <span class="note">${esc(c.note)}</span>`;
-  const bench = c.bench ? ' <span class="pill" style="font-size:10px;padding:0 6px">Bench</span>' : '';
-  const rm = EDIT.on && state.team !== '__all' ? `<button class="rm" data-rm="${esc(c.slug)}" title="Remove from ${esc(state.team)}">✕</button>` : '';
+  const status = c.status && c.status !== 'Main' ? c.status : c.bench ? 'Bench' : '';
+  const bench = status ? `<span class="st st-${esc(status)}">${esc(status)}</span>` : '';
+  const rm = EDIT.on && state.team !== '__all' ? `<button class="ed" data-ed="${esc(c.slug)}" title="Edit note, status or role">✎</button><button class="rm" data-rm="${esc(c.slug)}" title="Remove from ${esc(state.team)}">✕</button>` : '';
   return `<div class="char${c.bench ? ' benched' : ''}">${av}<div><a class="cname" style="color:${classColor(c)}" href="${armoryUrl(c)}" target="_blank" rel="noopener">${esc(fullName(c))}</a>${bench}${rm}<div class="cmeta">${sub}</div></div></div>`;
 }
 const baseKeys = { name: (c) => fullName(c).toLowerCase(), cls: (c) => c.cls || '', level: (c) => c.level, ilvl: (c) => c.ilvl, role: (c) => ROLE_ORDER[c.role] ?? 9 };
@@ -670,7 +692,7 @@ function wire() {
     e.preventDefault();
     const name = $('#aName').value.trim().replace(/\s+/g, ' ');
     const team = $('#aTeam').value;
-    const player = { char: name, class: $('#aClass').value, role: $('#aRole').value, note: $('#aNote').value.trim(), bench: $('#aBench').checked };
+    const player = { char: name, class: $('#aClass').value, role: $('#aRole').value, note: $('#aNote').value.trim(), status: $('#aStatus').value };
     $('#addSave').disabled = true; $('#addErr').textContent = 'Saving…';
     try {
       const r = await editCall('/roster', { action: 'add', team, player });
@@ -679,12 +701,37 @@ function wire() {
       if (!DATA.characters.some((c) => c.slug === slug)) {
         const [fn, ...ln] = name.split(' ');
         const role = ['Tank', 'Healer', 'Melee', 'Ranged'].includes(player.role) ? player.role : (['Hunter', 'Mage', 'Warlock', 'Priest'].includes(player.class) ? 'Ranged' : 'Melee');
-        DATA.characters.push({ slug, name: fn, surname: ln.join(' ') || null, cls: player.class, role, note: player.note || null, bench: player.bench, missing: true, pending: true });
+        DATA.characters.push({ slug, name: fn, surname: ln.join(' ') || null, cls: player.class, role, note: player.note || null, status: player.status, bench: player.status === 'Bench' || player.status === 'Sub', missing: true, pending: true });
       }
       $('#addDlg').close(); render();
       toast(`${r.message}. Saved. Gear shows after the next update (about 2–3 minutes).`);
     } catch (err) { $('#addErr').textContent = err.message; if (/password/i.test(err.message)) { $('#addDlg').close(); EDIT.on = false; render(); } }
     finally { $('#addSave').disabled = false; }
+  });
+
+  let edSlug = null;
+  $('#table').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ed]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    edSlug = b.dataset.ed;
+    const c = DATA.characters.find((x) => x.slug === edSlug) || {};
+    $('#edTitle').textContent = `Edit ${c.name ? fullName(c) : edSlug} (${state.team})`;
+    $('#eNote').value = c.note || '';
+    $('#eStatus').value = c.status || (c.bench ? 'Bench' : 'Main');
+    $('#eRole').value = ['Tank', 'Healer', 'Melee', 'Ranged'].includes(c.role) ? c.role : 'Melee';
+    $('#edErr').textContent = ''; $('#edDlg').showModal(); $('#eNote').focus();
+  }, true);
+  $('#edForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const player = { note: $('#eNote').value.trim(), status: $('#eStatus').value, role: $('#eRole').value };
+    $('#edSave').disabled = true; $('#edErr').textContent = 'Saving…';
+    try {
+      const r = await editCall('/roster', { action: 'update', team: state.team, slug: edSlug, player });
+      const c = DATA.characters.find((x) => x.slug === edSlug);
+      if (c) { c.note = player.note || null; c.status = player.status; c.bench = player.status === 'Bench' || player.status === 'Sub'; c.role = player.role; }
+      $('#edDlg').close(); render(); toast(`${r.message}. Saved.`);
+    } catch (err) { $('#edErr').textContent = err.message; }
+    finally { $('#edSave').disabled = false; }
   });
 
   let rmSlug = null;

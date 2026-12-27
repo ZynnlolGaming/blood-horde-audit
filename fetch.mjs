@@ -107,7 +107,8 @@ for (const [team, list] of Object.entries(cfg.teams || {})) {
     const slug = slugify(entry.char || entry.slug);
     if (!slug) continue;
     teams[team].push(slug);
-    if (!teamInfo[slug]) teamInfo[slug] = { role: entry.role || null, cls: entry.class || null, note: entry.note || null, bench: !!entry.bench };
+    const status = entry.status || (entry.bench ? 'Bench' : 'Main');
+    if (!teamInfo[slug]) teamInfo[slug] = { role: entry.role || null, cls: entry.class || null, note: entry.note || null, status, bench: status === 'Bench' || status === 'Sub' };
     if (!members.has(slug)) members.set(slug, { slug, rank: null });
   }
 }
@@ -251,7 +252,7 @@ const chars = await pool([...members.values()], 4, async (m) => {
     const [fn, ...ln] = m.slug.split('-');
     const cap = (w) => w ? w[0].toUpperCase() + w.slice(1) : w;
     return { slug: m.slug, name: cap(fn), surname: ln.length ? cap(ln.join('-')) : null, cls: m.rosterClass || t.cls || null, level: m.rosterLevel || null, rank: m.rank,
-      role: resolveRole(m.slug, m.rosterClass || t.cls, []), note: t.note || null, bench: t.bench || false, missing: true };
+      role: resolveRole(m.slug, m.rosterClass || t.cls, []), note: t.note || null, status: t.status || null, bench: t.bench || false, missing: true };
   }
   const [eq, sp, pr, rd, md, st] = await Promise.all([
     api(`${base}/equipment`), api(`${base}/specializations`), api(`${base}/professions`),
@@ -290,6 +291,7 @@ const chars = await pool([...members.values()], 4, async (m) => {
     gear,
     avatar,
     note: teamInfo[m.slug]?.note || null,
+    status: teamInfo[m.slug]?.status || null,
     bench: teamInfo[m.slug]?.bench || false,
   };
 });
