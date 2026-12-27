@@ -182,6 +182,27 @@ function normRaids(r) {
   return out;
 }
 
+// Character sheet stats from /statistics (Forever: hit and crit are combined stats)
+function normStats(st) {
+  if (!st) return null;
+  const r2 = (x) => (typeof x === 'number' && isFinite(x) ? Math.round(x * 100) / 100 : null);
+  const val = (k) => { const v = st[k]; if (v == null) return null; if (typeof v === 'number') return r2(v); return r2(v.effective ?? v.value); };
+  const out = {
+    hp: val('health'), power: val('power'), pt: st.power_type?.name || null,
+    str: val('strength'), agi: val('agility'), sta: val('stamina'), int: val('intellect'), spi: val('spirit'),
+    ap: val('attack_power'), rap: val('ranged_attack_power'), sp: val('spell_power'), heal: val('spell_healing'), pen: val('spell_penetration'),
+    hit: val('melee_hit'), rhit: val('ranged_hit'), shit: val('spell_hit'), exp: val('expertise'), arp: val('armor_penetration'),
+    mcrit: val('melee_crit'), rcrit: val('ranged_crit'), scrit: val('spell_crit'),
+    haste: val('melee_haste'), rhaste: val('ranged_haste'), shaste: val('spell_haste'),
+    mp5: val('mana_regen_combat'), mp5o: val('mana_regen'),
+    mhdps: val('main_hand_dps'), mhspeed: val('main_hand_speed'),
+    armor: val('armor'), def: val('defense'), dodge: val('dodge'), parry: val('parry'), block: val('block'),
+    fire: val('fire_resistance'), frost: val('frost_resistance'), nature: val('nature_resistance'), shadow: val('shadow_resistance'), arcane: val('arcane_resistance'),
+  };
+  for (const k of Object.keys(out)) if (out[k] == null) delete out[k];
+  return out;
+}
+
 const TREE_ROLE = {
   Protection: 'Tank', Holy: 'Healer', Discipline: 'Healer', Restoration: 'Healer',
   Shadow: 'Ranged', Balance: 'Ranged', Elemental: 'Ranged', Arcane: 'Ranged', Fire: 'Ranged', Frost: 'Ranged',
@@ -220,10 +241,6 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
-// ---------- one-time raw dump (to see which hit/stat fields Forever exposes) ----------
-const DEBUG_SLUGS = new Set(['strawhats-nika', 'dechimon-diddyx', 'jdaii-zzs']);
-const debugDump = {};
-
 // ---------- load characters ----------
 const chars = await pool([...members.values()], 4, async (m) => {
   const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
@@ -240,7 +257,6 @@ const chars = await pool([...members.values()], 4, async (m) => {
     api(`${base}/equipment`), api(`${base}/specializations`), api(`${base}/professions`),
     api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`),
   ]);
-  if (DEBUG_SLUGS.has(m.slug)) debugDump[m.slug] = { statistics: st, equipment: (eq?.equipped_items || []).map(({ slot, name, stats, spells, enchantments, set }) => ({ slot: slot?.type, name, stats, spells, enchantments, set })), specializations: sp };
   const gear = normGear(eq);
   for (const g of gear) {
     if (!g.id) continue;
@@ -270,6 +286,7 @@ const chars = await pool([...members.values()], 4, async (m) => {
     role,
     profs: normProfs(pr),
     raids: normRaids(rd),
+    stats: normStats(st),
     gear,
     avatar,
     note: teamInfo[m.slug]?.note || null,
@@ -302,7 +319,6 @@ const out = {
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
-await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);

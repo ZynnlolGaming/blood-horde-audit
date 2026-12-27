@@ -61,6 +61,10 @@
   .pill.warn { background: #33270f; border-color: #634a14; }
   .pill.good { background: #142817; border-color: #23502a; }
   .delta { font-size: 11px; margin-left: 4px; }
+  th.grp, td.grp { border-left: 1px solid #343a48; }
+  .gh th { position: sticky; top: 0; background: #20242f; color: var(--accent); font-size: 11px; text-align: center; cursor: default; border-bottom: 0; padding: 5px 8px; }
+  .stats th { top: 25px; }
+  .stats td { padding: 6px 8px; }
   .bar { width: 70px; height: 6px; background: var(--panel2); border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--accent); }
   /* gear grid */
@@ -119,6 +123,7 @@
   <div class="toolbar">
     <div class="views" id="views">
       <button data-v="overview" class="on">Overview</button>
+      <button data-v="stats">Stats</button>
       <button data-v="gear">Gear</button>
       <button data-v="raids">Raids</button>
       <button data-v="profs">Professions</button>
@@ -404,6 +409,94 @@ function viewOverview() {
   return h + '</tbody></table>';
 }
 
+// ---------- stats ----------
+const CASTERS = new Set(['Mage', 'Warlock']);
+function hitCap(c) {
+  // WoW Forever raid boss caps: 8% melee/ranged specials, 17% spells. Healers don't need hit.
+  if (c.role === 'Healer') return null;
+  if (c.role === 'Ranged' && c.cls !== 'Hunter') return { cap: 17, kind: 'spells' };
+  if (CASTERS.has(c.cls)) return { cap: 17, kind: 'spells' };
+  return { cap: 8, kind: 'melee/ranged specials' };
+}
+// Other WoW Forever targets: Expertise 6.5% (dodge, melee from behind; tanks too), Defense 440 (tanks: bosses can't crit you)
+function statTarget(k, c) {
+  if (k === 'exp' && (c.role === 'Melee' || c.role === 'Tank') && c.cls !== 'Hunter') return { cap: 6.5, why: 'Expertise target: 6.5% removes boss dodges for melee attacking from behind (tanks benefit too).' };
+  if (k === 'def' && c.role === 'Tank') return { cap: 440, why: 'Defense 440: a level 63 raid boss can no longer land critical hits on you.' };
+  return null;
+}
+function mainCrit(c, s) {
+  if (c.cls === 'Hunter') return ['rcrit', s.rcrit];
+  if (c.role === 'Healer' || (c.role === 'Ranged')) return ['scrit', s.scrit];
+  return ['mcrit', s.mcrit];
+}
+const n0 = (v) => (v == null ? '—' : Math.round(v).toLocaleString());
+const n1 = (v) => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1));
+const pct = (v) => (v == null ? '—' : n1(v) + '%');
+const STAT_COLS = [
+  { g: 'Base', k: 'hp', l: 'Health', f: n0, t: 'Health' },
+  { k: 'power', l: 'Mana', f: (v, c) => (c.stats?.pt === 'Mana' ? n0(v) : '—'), get: (c) => (c.stats?.pt === 'Mana' ? c.stats.power : null), t: 'Max mana' },
+  { k: 'str', l: 'Str', f: n0, t: 'Strength' }, { k: 'agi', l: 'Agi', f: n0, t: 'Agility' }, { k: 'sta', l: 'Sta', f: n0, t: 'Stamina' },
+  { k: 'int', l: 'Int', f: n0, t: 'Intellect' }, { k: 'spi', l: 'Spi', f: n0, t: 'Spirit' },
+  { g: 'Offense', k: 'hit', l: 'Hit', t: 'Hit chance (one stat for melee, ranged and spells in Forever). Coloured against the raid-boss cap: 8% melee/ranged, 17% spells.' },
+  { k: 'crit', l: 'Crit', t: 'Crit chance for this player\'s main damage type. Hover a cell for melee / ranged / spell.', get: (c) => (c.stats ? mainCrit(c, c.stats)[1] : null) },
+  { k: 'exp', l: 'Exp', f: pct, t: 'Expertise: lowers the chance the boss dodges/parries your attacks' },
+  { k: 'haste', l: 'Haste', t: 'Haste (melee / ranged / spell, highest shown)', get: (c) => (c.stats ? Math.max(c.stats.haste || 0, c.stats.rhaste || 0, c.stats.shaste || 0) : null), f: pct },
+  { k: 'ap', l: 'AP', f: n0, t: 'Melee attack power' }, { k: 'rap', l: 'RAP', f: n0, t: 'Ranged attack power' },
+  { k: 'sp', l: 'Spell', f: n0, t: 'Spell power' }, { k: 'heal', l: 'Heal', f: n0, t: 'Bonus healing' },
+  { k: 'mp5', l: 'MP5', f: n1, t: 'Mana regen while casting' }, { k: 'mhdps', l: 'MH DPS', f: n1, t: 'Main-hand weapon DPS' },
+  { g: 'Defense', k: 'armor', l: 'Armor', f: n0, t: 'Armor' }, { k: 'def', l: 'Def', f: n0, t: 'Defense skill' },
+  { k: 'dodge', l: 'Dodge', f: pct, t: 'Dodge chance' }, { k: 'parry', l: 'Parry', f: pct, t: 'Parry chance' }, { k: 'block', l: 'Block', f: pct, t: 'Block chance' },
+  { g: 'Resist', k: 'fire', l: 'Fire', f: n0, t: 'Fire resistance' }, { k: 'frost', l: 'Frost', f: n0, t: 'Frost resistance' },
+  { k: 'nature', l: 'Nat', f: n0, t: 'Nature resistance' }, { k: 'shadow', l: 'Shad', f: n0, t: 'Shadow resistance' }, { k: 'arcane', l: 'Arc', f: n0, t: 'Arcane resistance' },
+];
+function statVal(col, c) { return col.get ? col.get(c) : c.stats?.[col.k] ?? null; }
+function viewStats() {
+  const keys = { ...baseKeys };
+  STAT_COLS.forEach((col) => (keys['s_' + col.k] = (c) => statVal(col, c)));
+  const list = sortList(filtered(), keys);
+  if (!list.some((c) => c.stats)) return `<div class="empty-state">Stats appear after the next update.</div>`;
+  const groups = []; let cur = null;
+  for (const col of STAT_COLS) { if (col.g) { cur = { g: col.g, n: 0 }; groups.push(cur); } cur.n++; }
+  let h = `<div class="muted" style="font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)"><b class="good">Green</b> = reached the raid-boss target, <b class="bad">red</b> = below it. Targets: <b>Hit</b> 8% (melee, hunters, tanks) or 17% (casters) · <b>Expertise</b> 6.5% (melee & tanks) · <b>Defense</b> 440 (tanks). Healers' hit isn't coloured. Stats without a real cap aren't coloured.</div><table class="stats"><thead><tr class="gh"><th colspan="2"></th>${groups.map((g) => `<th class="grp" colspan="${g.n}">${g.g}</th>`).join('')}</tr><tr>${th('Character', 'name')}${th('Role', 'role')}`;
+  for (const col of STAT_COLS) {
+    const arr = state.sort === 's_' + col.k ? `<span class="arr">${state.dir > 0 ? '▲' : '▼'}</span>` : '';
+    h += `<th class="num${col.g ? ' grp' : ''}" data-sort="s_${col.k}" title="${esc(col.t)}">${col.l} ${arr}</th>`;
+  }
+  h += '</tr></thead><tbody>';
+  for (const c of list) {
+    h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td>`;
+    const s = c.stats;
+    if (!s) { h += `<td colspan="${STAT_COLS.length}" class="muted grp">${c.missing ? 'Not on the API yet.' : 'No stats yet. They appear after the next update.'}</td></tr>`; continue; }
+    for (const col of STAT_COLS) {
+      const v = statVal(col, c);
+      const gcls = col.g ? ' grp' : '';
+      if (col.k === 'hit') {
+        const cap = hitCap(c);
+        const cls = !cap || v == null ? '' : v >= cap.cap ? 'good' : 'bad';
+        const tip = `<div class=tn>Hit ${pct(v)}</div>` + (cap ? `Raid boss cap for ${cap.kind}: <b>${cap.cap}%</b><br>${v >= cap.cap ? 'Capped' : `Needs ${n1(cap.cap - v)}% more`}` : 'Healers don\'t need hit.');
+        h += `<td class="num${gcls}" data-tip="${esc(tip)}"><b class="${cls}">${pct(v)}</b>${cap ? `<span class="muted"> / ${cap.cap}</span>` : ''}</td>`;
+        continue;
+      }
+      if (col.k === 'crit') {
+        const tip = `<div class=tn>Crit</div>Melee ${pct(s.mcrit)}<br>Ranged ${pct(s.rcrit)}<br>Spell ${pct(s.scrit)}`;
+        h += `<td class="num${gcls}" data-tip="${esc(tip)}">${pct(v)}</td>`;
+        continue;
+      }
+      const shown = col.f ? col.f(v, c) : pct(v);
+      const tg = statTarget(col.k, c);
+      if (tg && v != null) {
+        const ok = v >= tg.cap;
+        const tip = `<div class=tn>${esc(col.t)}: ${shown}</div>${esc(tg.why)}<br>${ok ? 'Reached' : `Needs ${col.k === 'def' ? n0(tg.cap - v) : n1(tg.cap - v) + '%'} more`}`;
+        h += `<td class="num${gcls}" data-tip="${esc(tip)}"><b class="${ok ? 'good' : 'bad'}">${shown}</b><span class="muted"> / ${col.k === 'def' ? tg.cap : tg.cap + '%'}</span></td>`;
+        continue;
+      }
+      h += `<td class="num${gcls}${v ? '' : ' muted'}">${shown}</td>`;
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+
 function gearTip(g, c) {
   const slots = enchantSlots();
   let t = `<div class="tn t-${esc(g.q)}">${esc(g.name || 'Unknown item')}</div><div class="tl">${esc(SLOT_NAME[g.slot] || g.slot)}${g.sub ? ' · ' + esc(g.sub) : ''}${g.ilvl != null ? ' · item level ' + g.ilvl : ''}</div>`;
@@ -503,7 +596,7 @@ function render() {
   document.getElementById('editbar').classList.toggle('on', EDIT.on);
   renderHeader(); renderTiles(); renderRaidSel();
   document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view));
-  const v = { overview: viewOverview, gear: viewGear, raids: viewRaids, profs: viewProfs }[state.view];
+  const v = { overview: viewOverview, stats: viewStats, gear: viewGear, raids: viewRaids, profs: viewProfs }[state.view] || viewOverview;
   const list = filtered();
   $('#table').innerHTML = list.length ? v() : `<div class="empty-state">${DATA.characters.length ? 'No characters match.' : 'No characters loaded. Check config.json and the workflow log.'}</div>`;
   const hash = new URLSearchParams({ team: state.team, view: state.view }).toString();
