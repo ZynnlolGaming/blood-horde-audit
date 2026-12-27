@@ -1,0 +1,2749 @@
+{
+ "strawhats-nika": {
+  "statistics": {
+   "_links": {
+    "self": {
+     "href": "https://us.api.blizzard.com/profile/wow/character/strawhats-nika/statistics?namespace=profile-forever-us"
+    }
+   },
+   "health": 6359,
+   "power": 100,
+   "power_type": {
+    "key": {
+     "href": "https://us.api.blizzard.com/data/wow/power-type/1?namespace=static-1.60.1_70399-forever-us"
+    },
+    "name": "Rage",
+    "id": 1
+   },
+   "speed": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "strength": {
+    "base": 123,
+    "effective": 247
+   },
+   "agility": {
+    "base": 77,
+    "effective": 139
+   },
+   "intellect": {
+    "base": 27,
+    "effective": 27
+   },
+   "stamina": {
+    "base": 112,
+    "effective": 330
+   },
+   "melee_crit": {
+    "rating_bonus": 1,
+    "value": 12.95,
+    "rating_normalized": 14
+   },
+   "melee_haste": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "mastery": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "bonus_armor": 390,
+   "lifesteal": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "versatility": 0,
+   "versatility_damage_done_bonus": 0,
+   "versatility_healing_done_bonus": 0,
+   "versatility_damage_taken_bonus": 0,
+   "avoidance": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "attack_power": 668,
+   "main_hand_damage_min": 234.96,
+   "main_hand_damage_max": 310.86002,
+   "main_hand_speed": 2.8,
+   "main_hand_dps": 97.46786,
+   "off_hand_damage_min": 0,
+   "off_hand_damage_max": 0,
+   "off_hand_speed": 2,
+   "off_hand_dps": 0,
+   "spell_power": 0,
+   "spell_penetration": 0,
+   "spell_crit": {
+    "rating_bonus": 1,
+    "value": 1,
+    "rating_normalized": 14
+   },
+   "mana_regen": 0,
+   "mana_regen_combat": 0,
+   "armor": {
+    "base": 390,
+    "effective": 6634
+   },
+   "dodge": {
+    "rating_bonus": 1.5,
+    "value": 10.580395,
+    "rating_normalized": 18
+   },
+   "parry": {
+    "rating_bonus": 0,
+    "value": 12.24,
+    "rating_normalized": 0
+   },
+   "block": {
+    "rating_bonus": 0,
+    "value": 12.24,
+    "rating_normalized": 0
+   },
+   "ranged_crit": {
+    "rating_bonus": 1,
+    "value": 1,
+    "rating_normalized": 14
+   },
+   "ranged_haste": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "spell_haste": {
+    "rating_bonus": 0,
+    "value": 0,
+    "rating_normalized": 0
+   },
+   "character": {
+    "key": {
+     "href": "https://us.api.blizzard.com/profile/wow/character/strawhats-nika?namespace=profile-forever-us"
+    },
+    "name": "Strawhats",
+    "id": 1982064,
+    "surname": "Nika",
+    "slug": "strawhats-nika"
+   },
+   "spirit": {
+    "base": 48,
+    "effective": 64
+   },
+   "defense": {
+    "base": 300,
+    "effective": 356
+   },
+   "fire_resistance": {
+    "base": 8,
+    "effective": 8
+   },
+   "shadow_resistance": {
+    "base": 8,
+    "effective": 8
+   },
+   "nature_resistance": {
+    "base": 23,
+    "effective": 23
+   },
+   "arcane_resistance": {
+    "base": 8,
+    "effective": 8
+   },
+   "frost_resistance": {
+    "base": 8,
+    "effective": 8
+   },
+   "movement_speed": 100,
+   "ranged_attack_power": 332,
+   "ranged_damage_min": 232.17429,
+   "ranged_damage_max": 277.1743,
+   "expertise": 1.1,
+   "off_hand_expertise": 1.1,
+   "armor_penetration": 0,
+   "spell_healing": 0,
+   "melee_hit": {
+    "rating_bonus": 4.2,
+    "value": 4.2,
+    "rating_normalized": 42
+   },
+   "off_hand_hit": {
+    "rating_bonus": 4.2,
+    "value": 4.2,
+    "rating_normalized": 42
+   },
+   "ranged_hit": {
+    "rating_bonus": 4.2,
+    "value": 4.2,
+    "rating_normalized": 42
+   },
+   "spell_hit": {
+    "rating_bonus": 4.2,
+    "value": 4.2,
+    "rating_normalized": 42
+   }
+  },
+  "equipment": [
+   {
+    "slot": "HEAD",
+    "name": "Helm of the Mountain",
+    "stats": [
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 3,
+      "display": {
+       "display_string": "+3 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 7,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+7 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "NATURE_RESISTANCE",
+       "name": "Nature Resistance"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Nature Resistance",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "EXTRA_ARMOR",
+       "name": "Bonus Armor"
+      },
+      "value": 230,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+230 Bonus Armor",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "NECK",
+    "name": "Horn of Ve'han",
+    "stats": [
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 5,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+5 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "HIT_RATING",
+       "name": "Hit"
+      },
+      "value": 13,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+13 Hit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "SHOULDER",
+    "name": "Spaulders of Valor",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 9,
+      "display": {
+       "display_string": "+9 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 11,
+      "display": {
+       "display_string": "+11 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 17,
+      "display": {
+       "display_string": "+17 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 4,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+4 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/189?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Valor",
+      "id": 189
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16736?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Belt of Valor",
+        "id": 16736
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16734?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Valor",
+        "id": 16734
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16735?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Bracers of Valor",
+        "id": 16735
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16730?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Breastplate of Valor",
+        "id": 16730
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16737?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Gauntlets of Valor",
+        "id": 16737
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16731?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Valor",
+        "id": 16731
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16732?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legplates of Valor",
+        "id": 16732
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16733?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Spaulders of Valor",
+        "id": 16733
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: +15 Strength.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 4,
+       "is_active": true
+      },
+      {
+       "display_string": "(5) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: Restores 15 health per 5 sec.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Valor (4/8)"
+    }
+   },
+   {
+    "slot": "SHIRT",
+    "name": "Brawler's Harness"
+   },
+   {
+    "slot": "CHEST",
+    "name": "Breastplate of Valor",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 15,
+      "display": {
+       "display_string": "+15 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 24,
+      "display": {
+       "display_string": "+24 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "SPIRIT",
+       "name": "Spirit"
+      },
+      "value": 12,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+12 Spirit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "enchantments": [
+     {
+      "display_string": "Enchanted: Stamina +5 and Armor +40",
+      "source_item": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/item/15564?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Rugged Armor Kit",
+       "id": 15564
+      },
+      "enchantment_id": 8490,
+      "enchantment_slot": {
+       "id": 0,
+       "type": "PERMANENT"
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/189?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Valor",
+      "id": 189
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16736?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Belt of Valor",
+        "id": 16736
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16734?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Valor",
+        "id": 16734
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16735?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Bracers of Valor",
+        "id": 16735
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16730?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Breastplate of Valor",
+        "id": 16730
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16737?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Gauntlets of Valor",
+        "id": 16737
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16731?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Valor",
+        "id": 16731
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16732?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legplates of Valor",
+        "id": 16732
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16733?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Spaulders of Valor",
+        "id": 16733
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: +15 Strength.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 4,
+       "is_active": true
+      },
+      {
+       "display_string": "(5) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: Restores 15 health per 5 sec.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Valor (4/8)"
+    }
+   },
+   {
+    "slot": "WAIST",
+    "name": "Waistguard of Heroism",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 5,
+      "display": {
+       "display_string": "+5 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 13,
+      "display": {
+       "display_string": "+13 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 18,
+      "display": {
+       "display_string": "+18 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 7,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+7 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/1778?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Heroism",
+      "id": 1778
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226879?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Heroism",
+        "id": 226879
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226880?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Chest of Heroism",
+        "id": 226880
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226870?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Handguards of Heroism",
+        "id": 226870
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226877?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Heroism",
+        "id": 226877
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226876?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legs of Heroism",
+        "id": 226876
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226875?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Shoulders of Heroism",
+        "id": 226875
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226866?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Waistguard of Heroism",
+        "id": 226866
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226865?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Wristguards of Heroism",
+        "id": 226865
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: Restores 15 health per 5 sec.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "(4) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 4
+      },
+      {
+       "display_string": "(5) Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: +20 Strength.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Heroism (3/8)"
+    }
+   },
+   {
+    "slot": "LEGS",
+    "name": "Legplates of Valor",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 11,
+      "display": {
+       "display_string": "+11 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 23,
+      "display": {
+       "display_string": "+23 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 15,
+      "display": {
+       "display_string": "+15 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "BLOCK_VALUE",
+       "name": "Block Value"
+      },
+      "value": 17,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+17 Block Value",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "SPIRIT",
+       "name": "Spirit"
+      },
+      "value": 4,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+4 Spirit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "enchantments": [
+     {
+      "display_string": "Enchanted: Stamina +5 and Armor +40",
+      "source_item": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/item/15564?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Rugged Armor Kit",
+       "id": 15564
+      },
+      "enchantment_id": 8490,
+      "enchantment_slot": {
+       "id": 0,
+       "type": "PERMANENT"
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/189?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Valor",
+      "id": 189
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16736?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Belt of Valor",
+        "id": 16736
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16734?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Valor",
+        "id": 16734
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16735?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Bracers of Valor",
+        "id": 16735
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16730?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Breastplate of Valor",
+        "id": 16730
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16737?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Gauntlets of Valor",
+        "id": 16737
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16731?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Valor",
+        "id": 16731
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16732?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legplates of Valor",
+        "id": 16732
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16733?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Spaulders of Valor",
+        "id": 16733
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: +15 Strength.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 4,
+       "is_active": true
+      },
+      {
+       "display_string": "(5) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: Restores 15 health per 5 sec.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Valor (4/8)"
+    }
+   },
+   {
+    "slot": "FEET",
+    "name": "Boots of Valor",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 5,
+      "display": {
+       "display_string": "+5 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 9,
+      "display": {
+       "display_string": "+9 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 20,
+      "display": {
+       "display_string": "+20 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 2,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+2 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "enchantments": [
+     {
+      "display_string": "Enchanted: Stamina +5 and Armor +40",
+      "source_item": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/item/15564?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Rugged Armor Kit",
+       "id": 15564
+      },
+      "enchantment_id": 8490,
+      "enchantment_slot": {
+       "id": 0,
+       "type": "PERMANENT"
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/189?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Valor",
+      "id": 189
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16736?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Belt of Valor",
+        "id": 16736
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16734?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Valor",
+        "id": 16734
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16735?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Bracers of Valor",
+        "id": 16735
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16730?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Breastplate of Valor",
+        "id": 16730
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16737?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Gauntlets of Valor",
+        "id": 16737
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16731?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Valor",
+        "id": 16731
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16732?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legplates of Valor",
+        "id": 16732
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/16733?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Spaulders of Valor",
+        "id": 16733
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: +15 Strength.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 4,
+       "is_active": true
+      },
+      {
+       "display_string": "(5) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: Restores 15 health per 5 sec.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Valor (4/8)"
+    }
+   },
+   {
+    "slot": "WRIST",
+    "name": "Wristguards of Heroism",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 3,
+      "display": {
+       "display_string": "+3 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 8,
+      "display": {
+       "display_string": "+8 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 16,
+      "display": {
+       "display_string": "+16 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 3,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+3 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/1778?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Heroism",
+      "id": 1778
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226879?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Heroism",
+        "id": 226879
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226880?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Chest of Heroism",
+        "id": 226880
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226870?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Handguards of Heroism",
+        "id": 226870
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226877?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Heroism",
+        "id": 226877
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226876?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legs of Heroism",
+        "id": 226876
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226875?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Shoulders of Heroism",
+        "id": 226875
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226866?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Waistguard of Heroism",
+        "id": 226866
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226865?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Wristguards of Heroism",
+        "id": 226865
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: Restores 15 health per 5 sec.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "(4) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 4
+      },
+      {
+       "display_string": "(5) Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: +20 Strength.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Heroism (3/8)"
+    }
+   },
+   {
+    "slot": "HANDS",
+    "name": "Handguards of Heroism",
+    "stats": [
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 11,
+      "display": {
+       "display_string": "+11 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 20,
+      "display": {
+       "display_string": "+20 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 5,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+5 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DODGE_RATING",
+       "name": "Dodge"
+      },
+      "value": 12,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+12 Dodge",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "enchantments": [
+     {
+      "display_string": "Enchanted: Stamina +5 and Armor +40",
+      "source_item": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/item/15564?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Rugged Armor Kit",
+       "id": 15564
+      },
+      "enchantment_id": 8490,
+      "enchantment_slot": {
+       "id": 0,
+       "type": "PERMANENT"
+      }
+     }
+    ],
+    "set": {
+     "item_set": {
+      "key": {
+       "href": "https://us.api.blizzard.com/data/wow/item-set/1778?namespace=static-1.60.1_70399-forever-us"
+      },
+      "name": "Battlegear of Heroism",
+      "id": 1778
+     },
+     "items": [
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226879?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Boots of Heroism",
+        "id": 226879
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226880?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Chest of Heroism",
+        "id": 226880
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226870?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Handguards of Heroism",
+        "id": 226870
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226877?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Helm of Heroism",
+        "id": 226877
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226876?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Legs of Heroism",
+        "id": 226876
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226875?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Shoulders of Heroism",
+        "id": 226875
+       }
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226866?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Waistguard of Heroism",
+        "id": 226866
+       },
+       "is_equipped": true
+      },
+      {
+       "item": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/item/226865?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Wristguards of Heroism",
+        "id": 226865
+       },
+       "is_equipped": true
+      }
+     ],
+     "effects": [
+      {
+       "display_string": "Set: +8 All Resistances.",
+       "required_count": 2,
+       "is_active": true
+      },
+      {
+       "display_string": "Set: Restores 15 health per 5 sec.",
+       "required_count": 3,
+       "is_active": true
+      },
+      {
+       "display_string": "(4) Set: Chance on melee attack to heal for 88 to 132 and generate 10 Rage",
+       "required_count": 4
+      },
+      {
+       "display_string": "(5) Set: When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec.",
+       "required_count": 5
+      },
+      {
+       "display_string": "(6) Set: +20 Strength.",
+       "required_count": 6
+      }
+     ],
+     "display_string": "Battlegear of Heroism (3/8)"
+    }
+   },
+   {
+    "slot": "FINGER_1",
+    "name": "Don Julio's Band",
+    "stats": [
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "HIT_RATING",
+       "name": "Hit"
+      },
+      "value": 10,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+10 Hit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "CRIT_RATING",
+       "name": "Critical Strike"
+      },
+      "value": 14,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+14 Critical Strike",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "ATTACK_POWER",
+       "name": "Attack Power"
+      },
+      "value": 14,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+14 Attack Power",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "FINGER_2",
+    "name": "Ezra's Seal of Authenticity",
+    "stats": [
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 9,
+      "display": {
+       "display_string": "+9 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 12,
+      "display": {
+       "display_string": "+12 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DEFENSE_SKILL_RATING",
+       "name": "Defense"
+      },
+      "value": 3,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+3 Defense",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "DODGE_RATING",
+       "name": "Dodge"
+      },
+      "value": 6,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+6 Dodge",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "TRINKET_1",
+    "name": "Adaptive Combat Assistant",
+    "stats": [
+     {
+      "type": {
+       "type": "EXPERTISE_RATING",
+       "name": "Expertise"
+      },
+      "value": 11,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+11 Expertise",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "spells": [
+     {
+      "spell": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/spell/1291097?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Damage Sigmoid",
+       "id": 1291097
+      },
+      "description": "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)"
+     }
+    ]
+   },
+   {
+    "slot": "TRINKET_2",
+    "name": "Smolderweb's Eye",
+    "stats": [
+     {
+      "type": {
+       "type": "HIT_RATING",
+       "name": "Hit"
+      },
+      "value": 10,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+10 Hit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "NATURE_RESISTANCE",
+       "name": "Nature Resistance"
+      },
+      "value": 5,
+      "display": {
+       "display_string": "+5 Nature Resistance",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ],
+    "spells": [
+     {
+      "spell": {
+       "key": {
+        "href": "https://us.api.blizzard.com/data/wow/spell/1308917?namespace=static-1.60.1_70399-forever-us"
+       },
+       "name": "Mother's Watch",
+       "id": 1308917
+      },
+      "description": "Use: Remove 1 Disarm effect from target ally. (8 Min Cooldown)"
+     }
+    ]
+   },
+   {
+    "slot": "BACK",
+    "name": "Shadow Prowler's Cloak",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 16,
+      "display": {
+       "display_string": "+16 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 9,
+      "display": {
+       "display_string": "+9 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "MAIN_HAND",
+    "name": "Mass of McGowan",
+    "stats": [
+     {
+      "type": {
+       "type": "STRENGTH",
+       "name": "Strength"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Strength",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 10,
+      "display": {
+       "display_string": "+10 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "OFF_HAND",
+    "name": "The Immovable Object",
+    "stats": [
+     {
+      "type": {
+       "type": "STAMINA",
+       "name": "Stamina"
+      },
+      "value": 14,
+      "display": {
+       "display_string": "+14 Stamina",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "BLOCK_VALUE",
+       "name": "Block Value"
+      },
+      "value": 25,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+25 Block Value",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "RANGED",
+    "name": "Blackcrow",
+    "stats": [
+     {
+      "type": {
+       "type": "AGILITY",
+       "name": "Agility"
+      },
+      "value": 3,
+      "display": {
+       "display_string": "+3 Agility",
+       "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 1
+       }
+      }
+     },
+     {
+      "type": {
+       "type": "HIT_RATING",
+       "name": "Hit"
+      },
+      "value": 9,
+      "is_equip_bonus": true,
+      "display": {
+       "display_string": "+9 Hit",
+       "color": {
+        "r": 0,
+        "g": 255,
+        "b": 0,
+        "a": 1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "slot": "AMMO",
+    "name": "Doomshot"
+   }
+  ],
+  "specializations": {
+   "_links": {
+    "self": {
+     "href": "https://us.api.blizzard.com/profile/wow/character/strawhats-nika/specializations?namespace=profile-forever-us"
+    }
+   },
+   "character": {
+    "key": {
+     "href": "https://us.api.blizzard.com/profile/wow/character/strawhats-nika?namespace=profile-forever-us"
+    },
+    "name": "Strawhats",
+    "id": 1982064,
+    "surname": "Nika",
+    "slug": "strawhats-nika"
+   },
+   "specialization_groups": [
+    {
+     "is_active": true,
+     "specializations": [
+      {
+       "specialization": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/playable-specialization/26?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Arms",
+        "id": 26
+       },
+       "talents": [
+        {
+         "talent": {
+          "name": "Deflection",
+          "id": 135488
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Deflection",
+           "id": 16462
+          },
+          "description": "Increases your Parry chance by 5%.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Improved Charge",
+          "id": 135486
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Charge",
+           "id": 12285
+          },
+          "description": "Increases the Rage generated by your Charge ability by 3.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 1
+        }
+       ],
+       "specialization_name": "Arms",
+       "spent_points": 6
+      },
+      {
+       "specialization": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/playable-specialization/256?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Fury",
+        "id": 256
+       },
+       "talents": [
+        {
+         "talent": {
+          "name": "Cruelty",
+          "id": 135470
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Cruelty",
+           "id": 12320
+          },
+          "description": "Improves your chance to get a critical strike with melee attacks by 5%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        }
+       ],
+       "specialization_name": "Fury",
+       "spent_points": 5
+      },
+      {
+       "specialization": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/playable-specialization/257?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Protection",
+        "id": 257
+       },
+       "talents": [
+        {
+         "talent": {
+          "name": "Improved Bloodrage",
+          "id": 135505
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Bloodrage",
+           "id": 12301
+          },
+          "description": "Increases all the Rage generated by your Bloodrage ability by 50%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Shield Specialization",
+          "id": 135507
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Shield Specialization",
+           "id": 12298
+          },
+          "description": "Increases your chance to Block attacks with your shield by 5% and grants you a 100% chance to generate 5 Rage when you Block.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Anticipation",
+          "id": 135506
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Anticipation",
+           "id": 12297
+          },
+          "description": "Increases your Defense Skill by 20.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Improved Revenge",
+          "id": 135500
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Revenge",
+           "id": 12797
+          },
+          "description": "Increases damage dealt by your Revenge ability by 60%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Improved Thunder Clap",
+          "id": 135503
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Thunder Clap",
+           "id": 12287
+          },
+          "description": "Reduces the Rage cost of your Thunder Clap ability by 6.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Last Stand",
+          "id": 135501
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Last Stand",
+           "id": 12975
+          },
+          "description": "When activated, this ability temporarily grants you 30% of your maximum health for 20 sec. After the effect expires, the health is lost.",
+          "cast_time": "Instant",
+          "power_cost": null,
+          "cooldown": "3 min cooldown"
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Master of Defense",
+          "id": 135502
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Master of Defense",
+           "id": 1310316
+          },
+          "description": "Grants you a 100% chance to generate 5 Rage when you Dodge or Parry while a shield is equipped.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Defiance",
+          "id": 142602
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Defiance",
+           "id": 12792
+          },
+          "description": "Increases all threat generated in Defensive stance by an additional 20% while a shield is equipped.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Improved Sunder Armor",
+          "id": 135499
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Sunder Armor",
+           "id": 12308
+          },
+          "description": "Reduces the Rage cost of your Sunder Armor ability by 3.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Vanguard",
+          "id": 135497
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Vanguard",
+           "id": 1310317
+          },
+          "description": "Your Charge ability is now usable while in Defensive Stance.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Improved Shield Wall",
+          "id": 135495
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Shield Wall",
+           "id": 12312
+          },
+          "description": "Reduces the cooldown of your Shield Wall ability by 11.0 min.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Concussion Blow",
+          "id": 135496
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Concussion Blow",
+           "id": 12809
+          },
+          "description": "Stuns the target for 5 sec.",
+          "cast_time": "Instant",
+          "power_cost": "7 Rage",
+          "range": "Melee Range",
+          "cooldown": "45 sec cooldown"
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Focused Rage",
+          "id": 135492
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Focused Rage",
+           "id": 29787
+          },
+          "description": "Reduces the Rage cost of your offensive abilities by 3.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Bastion",
+          "id": 135493
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Bastion",
+           "id": 16538
+          },
+          "description": "Increases all damage you deal by 10% while a shield is equipped.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Shield Slam",
+          "id": 135490
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Shield Slam",
+           "id": 23922
+          },
+          "description": "Slam the target with your shield, causing 463 to 483 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.",
+          "cast_time": "Instant",
+          "power_cost": "17 Rage",
+          "range": "Melee Range",
+          "cooldown": "6 sec cooldown"
+         },
+         "talent_rank": 1
+        }
+       ],
+       "specialization_name": "Protection",
+       "spent_points": 40
+      }
+     ]
+    },
+    {
+     "is_active": false,
+     "specializations": [
+      {
+       "specialization": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/playable-specialization/26?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Arms",
+        "id": 26
+       },
+       "talents": [
+        {
+         "talent": {
+          "name": "Improved Heroic Strike",
+          "id": 135489
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Heroic Strike",
+           "id": 12282
+          },
+          "description": "Reduces the cost of your Heroic Strike ability by 3 Rage.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Improved Rend",
+          "id": 135487
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Rend",
+           "id": 12286
+          },
+          "description": "Increases the Bleed damage done by your Rend ability by 35%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Improved Tactical Mastery",
+          "id": 135485
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Tactical Mastery",
+           "id": 12295
+          },
+          "description": "Tactical Mastery lets you retain up to an additional 15 Rage when you change stances.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Improved Overpower",
+          "id": 135483
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Overpower",
+           "id": 12290
+          },
+          "description": "Increases the critical strike chance of your Overpower ability by 50%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Anger Management",
+          "id": 135482
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Anger Management",
+           "id": 12296
+          },
+          "description": "Generates 1 Rage every 3 sec while in combat, and reduces Rage loss while out of combat by 30%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Deep Wounds",
+          "id": 135481
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Deep Wounds",
+           "id": 12834
+          },
+          "description": "Your critical strikes cause your opponent to Bleed, dealing 60% of your melee weapon's average damage over 12 sec.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Impale",
+          "id": 135478
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Impale",
+           "id": 16493
+          },
+          "description": "Increases the critical strike damage bonus of your abilities by 10%.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 1
+        }
+       ],
+       "specialization_name": "Arms",
+       "spent_points": 16
+      },
+      {
+       "specialization": {
+        "key": {
+         "href": "https://us.api.blizzard.com/data/wow/playable-specialization/256?namespace=static-1.60.1_70399-forever-us"
+        },
+        "name": "Fury",
+        "id": 256
+       },
+       "talents": [
+        {
+         "talent": {
+          "name": "Cruelty",
+          "id": 135470
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Cruelty",
+           "id": 12320
+          },
+          "description": "Improves your chance to get a critical strike with melee attacks by 5%.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Unbridled Wrath",
+          "id": 135468
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Unbridled Wrath",
+           "id": 12322
+          },
+          "description": "Gives you a 60% chance to generate 1 additional Rage when you deal melee damage with a weapon.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Furious Precision",
+          "id": 135484
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Furious Precision",
+           "id": 1323963
+          },
+          "description": "Increases your chance to hit with off-hand attacks by 10%.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Enrage",
+          "id": 135462
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Enrage",
+           "id": 12317
+          },
+          "description": "Gives you a 30% chance to deal 6% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 15% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Dual Wield Specialization",
+          "id": 135464
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Dual Wield Specialization",
+           "id": 23584
+          },
+          "description": "Increases the damage done by your off-hand weapon by 25% and the Rage generated by your off-hand attacks by 50%.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 5
+        },
+        {
+         "talent": {
+          "name": "Reckless Swings",
+          "id": 145966
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Reckless Swings",
+           "id": 1329555
+          },
+          "description": "Your next 4 melee attacks generate 5 additional Rage. Lasts 8 sec.",
+          "cast_time": "Instant",
+          "power_cost": null,
+          "cooldown": "15 sec cooldown"
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Improved Execute",
+          "id": 135463
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Execute",
+           "id": 20502
+          },
+          "description": "Reduces the Rage cost of your Execute ability by 5.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Death Wish",
+          "id": 135458
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Death Wish",
+           "id": 12328
+          },
+          "description": "When activated, increases your Physical damage done by 20% and makes you immune to Fear effects, but increases all damage you take by 5%. Lasts 30 sec.",
+          "cast_time": "Instant",
+          "power_cost": "7 Rage",
+          "cooldown": "3 min cooldown"
+         },
+         "talent_rank": 1
+        },
+        {
+         "talent": {
+          "name": "Improved Whirlwind",
+          "id": 135508
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Improved Whirlwind",
+           "id": 1310315
+          },
+          "description": "Reduces the cooldown of your Whirlwind ability by 2 sec and increases the damage it deals to the closest enemy by 30%.",
+          "cast_time": "Passive"
+         },
+         "talent_rank": 2
+        },
+        {
+         "talent": {
+          "name": "Flurry",
+          "id": 135459
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Flurry",
+           "id": 12319
+          },
+          "description": "Increases your melee attack speed by 30% for your next 3 swings after dealing a melee critical strike.",
+          "cast_time": "Passive",
+          "power_cost": null
+         },
+         "talent_rank": 3
+        },
+        {
+         "talent": {
+          "name": "Bloodthirst",
+          "id": 135461
+         },
+         "spell_tooltip": {
+          "spell": {
+           "name": "Bloodthirst",
+           "id": 23881
+          },
+          "description": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 33 and increasing your movement speed by 10% for 10 sec.",
+          "cast_time": "Instant",
+          "power_cost": "27 Rage",
+          "range": "Melee Range",
+          "cooldown": "6 sec cooldown"
+         },
+         "talent_rank": 1
+        }
+       ],
+       "specialization_name": "Fury",
+       "spent_points": 31
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
