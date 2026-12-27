@@ -3,7 +3,7 @@
   "region": "us",
   "locale": "en_US",
   "guild": "blood-horde",
-  "editApi": "",
+  "editApi": "https://blood-horde-editor.manoo-hayashi-wow.workers.dev",
   "useGuildRoster": true,
   "minLevel": 10,
   "includeRanks": [],
