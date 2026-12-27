@@ -204,6 +204,19 @@ function normStats(st) {
   return out;
 }
 
+// Forever has no per-boss raid data in the API. The game only keeps one kill statistic per raid
+// (its end boss) plus "Total N-player raids entered". Both carry a last-updated timestamp.
+const RAID_STAT = /\((Barrow Deeps|Hyjal Summit|Onyxia's Lair)\)|player raids entered/i;
+function raidStats(as) {
+  const out = [];
+  const walk = (cat) => {
+    for (const st of cat?.statistics || []) if (RAID_STAT.test(st.name || '')) out.push({ n: st.name, q: st.quantity ?? 0, t: st.last_updated_timestamp || null });
+    for (const sub of cat?.sub_categories || []) walk(sub);
+  };
+  for (const c of as?.categories || as?.statistics || []) walk(c);
+  return out;
+}
+
 const TREE_ROLE = {
   Protection: 'Tank', Holy: 'Healer', Discipline: 'Healer', Restoration: 'Healer',
   Shadow: 'Ranged', Balance: 'Ranged', Elemental: 'Ranged', Arcane: 'Ranged', Fire: 'Ranged', Frost: 'Ranged',
@@ -242,21 +255,6 @@ function avgIlvl(gear) {
   return n ? Math.round((sum / n) * 10) / 10 : null;
 }
 
-// ---------- one-time raw dump: which endpoints carry raid kills in Forever? ----------
-const DEBUG_SLUGS = ['brain-required', 'khancha-kc', 'taynaja-asd'];
-const debugDump = {};
-for (const slug of DEBUG_SLUGS) {
-  const base = `/profile/wow/character/${encodeURIComponent(slug)}`;
-  const paths = ['/encounters', '/encounters/raids', '/encounters/dungeons', '/achievements', '/achievements/statistics', '/quests/completed', ''];
-  debugDump[slug] = {};
-  for (const sub of paths) {
-    const url = `${API}${base}${sub}?namespace=${NS.profile}&locale=${locale}`;
-    let status = 0, body = null;
-    try { const r = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } }); status = r.status; body = await r.text(); } catch (e) { body = String(e); }
-    debugDump[slug][sub || '/'] = { status, body: (body || '').slice(0, 6000) };
-  }
-}
-
 // ---------- load characters ----------
 const chars = await pool([...members.values()], 4, async (m) => {
   const base = `/profile/wow/character/${encodeURIComponent(m.slug)}`;
@@ -269,9 +267,9 @@ const chars = await pool([...members.values()], 4, async (m) => {
     return { slug: m.slug, name: cap(fn), surname: ln.length ? cap(ln.join('-')) : null, cls: m.rosterClass || t.cls || null, level: m.rosterLevel || null, rank: m.rank,
       role: resolveRole(m.slug, m.rosterClass || t.cls, []), note: t.note || null, status: t.status || null, bench: t.bench || false, missing: true };
   }
-  const [eq, sp, pr, rd, md, st] = await Promise.all([
+  const [eq, sp, pr, rd, md, st, as] = await Promise.all([
     api(`${base}/equipment`), api(`${base}/specializations`), api(`${base}/professions`),
-    api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`),
+    api(`${base}/encounters/raids`), api(`${base}/character-media`), api(`${base}/statistics`), api(`${base}/achievements/statistics`),
   ]);
   const gear = normGear(eq);
   for (const g of gear) {
@@ -303,6 +301,7 @@ const chars = await pool([...members.values()], 4, async (m) => {
     profs: normProfs(pr),
     raids: normRaids(rd),
     stats: normStats(st),
+    rstats: raidStats(as),
     gear,
     avatar,
     note: teamInfo[m.slug]?.note || null,
@@ -336,7 +335,6 @@ const out = {
   characters: chars,
 };
 await fs.writeFile(path.join(DATA, 'roster.json'), JSON.stringify(out));
-await fs.writeFile(path.join(DATA, 'debug-raw.json'), JSON.stringify(debugDump, null, 1));
 await fs.writeFile(histFile, JSON.stringify(history));
 await fs.writeFile(cacheFile, JSON.stringify(itemCache));
 log(`Done: ${chars.length} characters, ${chars.filter((c) => c.missing).length} not found, ${calls} API calls.`);

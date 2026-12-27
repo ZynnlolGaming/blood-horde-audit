@@ -77,6 +77,12 @@
   td.gear { padding: 5px 3px; }
   .q-POOR{border-color:var(--poor)} .q-COMMON{border-color:#bbb} .q-UNCOMMON{border-color:var(--uncommon)} .q-RARE{border-color:var(--rare)} .q-EPIC{border-color:var(--epic)} .q-LEGENDARY{border-color:var(--legendary)}
   .t-POOR{color:var(--poor)} .t-COMMON{color:var(--common)} .t-UNCOMMON{color:var(--uncommon)} .t-RARE{color:#3a9bff} .t-EPIC{color:#c060ff} .t-LEGENDARY{color:var(--legendary)}
+  .lk { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; margin-right: 3px; border: 1px solid transparent; }
+  .lk-c { background: #183a1d; border-color: #23502a; color: #8be092; }
+  .lk-e { background: #33270f; border-color: #634a14; color: #f0c674; }
+  .lk-n { background: #1b1f29; border-color: #2a2f3b; color: #5c6372; }
+  .resetbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .resetbar b { color: var(--text); }
   .kill { display: inline-block; min-width: 26px; padding: 2px 6px; border-radius: 5px; font-size: 12px; text-align: center; }
   .kill.y { background: #183a1d; color: #8be092; }
   .kill.n { background: #2a1d1d; color: #6e4b4b; }
@@ -397,18 +403,19 @@ function charCell(c) {
   const rm = EDIT.on && state.team !== '__all' ? `<button class="ed" data-ed="${esc(c.slug)}" title="Edit note, status or role">✎</button><button class="rm" data-rm="${esc(c.slug)}" title="Remove from ${esc(state.team)}">✕</button>` : '';
   return `<div class="char${c.bench ? ' benched' : ''}">${av}<div><a class="cname" style="color:${classColor(c)}" href="${armoryUrl(c)}" target="_blank" rel="noopener">${esc(fullName(c))}</a>${bench}${rm}<div class="cmeta">${sub}</div></div></div>`;
 }
-const baseKeys = { name: (c) => fullName(c).toLowerCase(), cls: (c) => c.cls || '', level: (c) => c.level, ilvl: (c) => c.ilvl, role: (c) => ROLE_ORDER[c.role] ?? 9 };
+const baseKeys = { login: (c) => (c.lastLogin ? -c.lastLogin : null), name: (c) => fullName(c).toLowerCase(), cls: (c) => c.cls || '', level: (c) => c.level, ilvl: (c) => c.ilvl, role: (c) => ROLE_ORDER[c.role] ?? 9 };
 
 // ---------- views ----------
 function viewOverview() {
   const keys = { ...baseKeys,
     talents: (c) => topTree(c), ench: (c) => c.missing ? null : audit(c).missEnch.length, gems: (c) => c.missing ? null : audit(c).emptyGems.length,
-    delta: (c) => ilvlDelta(c), login: (c) => c.lastLogin ? -c.lastLogin : null, raid: (c) => raidProg(c)?.done ?? null };
+    delta: (c) => ilvlDelta(c), login: (c) => c.lastLogin ? -c.lastLogin : null, raid: (c) => raidProg(c)?.done ?? null,
+    week: (c) => (c.rstats ? RAIDS.reduce((a, r) => a + ({ c: 2, e: 1, n: 0 }[lockout(c, r).state]), 0) : null) };
   const list = sortList(filtered(), keys);
   const raid = state.raid;
-  let h = `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${th('Talents', 'talents')}${th('Level', 'level', 'num')}${th('Item level', 'ilvl', 'num')}${th('7d', 'delta', 'num')}${th('Enchants', 'ench')}${th('Sockets', 'gems')}${th('Professions')}${raid ? th(esc(raid.split('|')[0]), 'raid') : ''}${th('Last login', 'login')}</tr></thead><tbody>`;
+  let h = `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${th('Talents', 'talents')}${th('Level', 'level', 'num')}${th('Item level', 'ilvl', 'num')}${th('7d', 'delta', 'num')}${th('Enchants', 'ench')}${th('Sockets', 'gems')}${th('Professions')}${th('This week', 'week')}${raid ? th(esc(raid.split('|')[0]), 'raid') : ''}${th('Last login', 'login')}</tr></thead><tbody>`;
   for (const c of list) {
-    if (c.missing) { h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td><td colspan="${raid ? 9 : 8}" class="muted">${c.pending ? 'Added. Their gear shows after the next update (about 2–3 minutes).' : "Not on Blizzard's API yet. Needs level 10+ and a logout, or check the name spelling. If their armory page works, they need Battle.net → Privacy → Community Sites and Apps turned on."}</td></tr>`; continue; }
+    if (c.missing) { h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td><td colspan="${raid ? 10 : 9}" class="muted">${c.pending ? 'Added. Their gear shows after the next update (about 2–3 minutes).' : "Not on Blizzard's API yet. Needs level 10+ and a logout, or check the name spelling. If their armory page works, they need Battle.net → Privacy → Community Sites and Apps turned on."}</td></tr>`; continue; }
     const a = audit(c), d = ilvlDelta(c), rp = raidProg(c);
     const ench = a.missEnch.length ? `<span class="pill bad" data-tip="${esc('<div class=tn>Missing enchants</div>' + a.missEnch.map(esc).join('<br>'))}">${a.missEnch.length} missing</span>` : `<span class="pill good">✓ all</span>`;
     const gems = a.emptyGems.length ? `<span class="pill warn" data-tip="${esc('<div class=tn>Empty sockets</div>' + a.emptyGems.map(esc).join('<br>'))}">${a.emptyGems.length} empty</span>` : `<span class="muted">—</span>`;
@@ -424,6 +431,7 @@ function viewOverview() {
       <td>${ench}</td>
       <td>${gems}</td>
       <td>${profs}</td>
+      <td style="white-space:nowrap">${RAIDS.map((r) => lockBadge(c, r, true)).join('')}</td>
       ${raid ? `<td>${rp ? `<span class="bar"><i style="width:${rp.total ? (100 * rp.done / rp.total) : 0}%"></i></span>${rp.done}/${rp.total}` : '<span class="muted">0/–</span>'}</td>` : ''}
       <td class="muted" title="${c.lastLogin ? new Date(c.lastLogin).toLocaleString() : ''}">${ago(c.lastLogin)}</td>
     </tr>`;
@@ -548,6 +556,66 @@ function viewGear() {
   return h + '</tbody></table>';
 }
 
+// ---------- weekly lockouts ----------
+// All Forever raids reset together, weekly. US: Tuesday 15:00 UTC (7:00 am PST). EU: Wednesday 04:00 UTC (approx.).
+const RAIDS = [
+  { key: 'bd', name: 'Barrow Deeps', short: 'BD', size: 10, bosses: 9, end: 'Sonya Darkhallow', re: /Barrow Deeps/ },
+  { key: 'hs', name: 'Hyjal Summit', short: 'HS', size: 20, bosses: 13, end: 'The Wild King', re: /Hyjal Summit/ },
+  { key: 'ony', name: "Onyxia's Lair", short: 'Ony', size: 40, bosses: 1, end: 'Onyxia', re: /Onyxia's Lair/ },
+];
+function lastReset(now = Date.now()) {
+  const eu = DATA?.region === 'eu';
+  const day = eu ? 3 : 2, hour = eu ? 4 : 15; // UTC
+  const d = new Date(now);
+  const r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour));
+  let back = (r.getUTCDay() - day + 7) % 7;
+  r.setUTCDate(r.getUTCDate() - back);
+  if (r.getTime() > now) r.setUTCDate(r.getUTCDate() - 7);
+  return r.getTime();
+}
+function lockout(c, raid, since = lastReset()) {
+  const rs = c.rstats || [];
+  const kill = rs.find((x) => raid.re.test(x.n) && /kills/i.test(x.n));
+  const entered = rs.find((x) => new RegExp(`Total ${raid.size}-player raids entered`, 'i').test(x.n));
+  const cleared = !!(kill && kill.t && kill.t >= since && kill.q > 0);
+  const went = !!(entered && entered.t && entered.t >= since);
+  return { state: cleared ? 'c' : went ? 'e' : 'n', kill, entered };
+}
+function lockBadge(c, raid, withName) {
+  if (c.missing || !c.rstats) return `<span class="lk lk-n">${withName ? raid.short : '·'}</span>`;
+  const L = lockout(c, raid);
+  const label = withName ? raid.short : L.state === 'c' ? '✓' : L.state === 'e' ? '…' : '–';
+  const when = (t) => (t ? `${new Date(t).toLocaleString()} (${ago(t)})` : 'never');
+  const tip = `<div class=tn>${esc(raid.name)} (${raid.size}-man)</div>` +
+    (L.state === 'c' ? `<span class=good>Cleared this week</span>: ${esc(raid.end)} killed` : L.state === 'e' ? `<span class=warn>Entered this week</span>, ${esc(raid.end)} not killed yet` : 'Not saved this week') +
+    `<br><span class=tl>${esc(raid.end)} kills: ${L.kill ? L.kill.q : 0} · last: ${when(L.kill?.t)}<br>Last entered a ${raid.size}-man: ${when(L.entered?.t)}</span>`;
+  return `<span class="lk lk-${L.state}" data-tip="${esc(tip)}">${label}</span>`;
+}
+function viewLockouts() {
+  const since = lastReset(), next = since + 7 * 864e5;
+  const list = sortList(filtered().filter((c) => !c.missing), { ...baseKeys, ...Object.fromEntries(RAIDS.map((r) => ['lk_' + r.key, (c) => ({ c: 2, e: 1, n: 0 }[lockout(c, r, since).state])])) });
+  const counted = list.filter((c) => !c.bench);
+  const summary = RAIDS.map((r) => {
+    const cl = counted.filter((c) => lockout(c, r, since).state === 'c').length;
+    const en = counted.filter((c) => lockout(c, r, since).state === 'e').length;
+    return `<span>${esc(r.name)}: <b class="good">${cl}</b> cleared${en ? `, <b class="warn">${en}</b> entered` : ''} / ${counted.length}</span>`;
+  }).join('');
+  const nextIn = Math.max(0, next - Date.now());
+  let h = `<div class="resetbar"><span>This week started <b>${new Date(since).toLocaleString()}</b> · next reset in <b>${Math.floor(nextIn / 864e5)}d ${Math.floor((nextIn % 864e5) / 36e5)}h</b></span>${summary}</div>`;
+  h += `<div class="muted" style="font-size:12px;padding:7px 12px;border-bottom:1px solid var(--line)"><span class="lk lk-c">✓</span> Cleared: end boss killed this week · <span class="lk lk-e">…</span> Entered this week but end boss not killed · <span class="lk lk-n">–</span> Not this week. Blizzard only records the <b>end boss</b> of each raid (Sonya Darkhallow, The Wild King, Onyxia), so exact counts like 7/9 aren't available. Updates when the player logs out.</div>`;
+  h += `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${RAIDS.map((r) => th(`${esc(r.name)} <span class="muted">(${r.size})</span>`, 'lk_' + r.key, 'c')).join('')}${th('Last login', 'login')}</tr></thead><tbody>`;
+  for (const c of list) {
+    h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td>`;
+    for (const r of RAIDS) {
+      const L = lockout(c, r, since);
+      const txt = L.state === 'c' ? 'Cleared' : L.state === 'e' ? 'Entered' : '—';
+      h += `<td class="c">${lockBadge(c, r, false)} <span class="${L.state === 'c' ? 'good' : L.state === 'e' ? 'warn' : 'muted'}" style="font-size:12px">${txt}</span></td>`;
+    }
+    h += `<td class="muted">${ago(c.lastLogin)}</td></tr>`;
+  }
+  return h + '</tbody></table>';
+}
+
 function raidList() {
   const m = new Map();
   for (const c of DATA.characters) for (const r of c.raids || []) {
@@ -610,7 +678,7 @@ function renderRaidSel() {
   const sel = $('#raidSel');
   if (!rl.length) { sel.style.display = 'none'; state.raid = null; return; }
   if (!state.raid || !rl.some(([k]) => k === state.raid)) state.raid = rl[0][0];
-  sel.style.display = state.view === 'raids' || state.view === 'overview' ? '' : 'none';
+  sel.style.display = state.view === 'overview' ? '' : 'none';
   sel.innerHTML = rl.map(([k, v]) => `<option value="${esc(k)}" ${k === state.raid ? 'selected' : ''}>${esc(v.raid)}${v.mode ? ' (' + esc(v.mode) + ')' : ''}</option>`).join('');
 }
 
@@ -618,7 +686,7 @@ function render() {
   document.getElementById('editbar').classList.toggle('on', EDIT.on);
   renderHeader(); renderTiles(); renderRaidSel();
   document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view));
-  const v = { overview: viewOverview, stats: viewStats, gear: viewGear, raids: viewRaids, profs: viewProfs }[state.view] || viewOverview;
+  const v = { overview: viewOverview, stats: viewStats, gear: viewGear, raids: viewLockouts, profs: viewProfs }[state.view] || viewOverview;
   const list = filtered();
   $('#table').innerHTML = list.length ? v() : `<div class="empty-state">${DATA.characters.length ? 'No characters match.' : 'No characters loaded. Check config.json and the workflow log.'}</div>`;
   const hash = new URLSearchParams({ team: state.team, view: state.view }).toString();
