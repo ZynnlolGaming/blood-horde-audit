@@ -37,11 +37,18 @@ jobs:
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
 
       - name: Save data (history + item cache)
+        continue-on-error: true   # never block publishing the site
         run: |
           git config user.name "audit-bot"
           git config user.email "audit-bot@users.noreply.github.com"
           git add data
-          git diff --staged --quiet || (git commit -m "Update audit data" && git push)
+          git diff --staged --quiet && exit 0
+          git commit -m "Update audit data"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep $((i * 3))
+          done
+          exit 1
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
