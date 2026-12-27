@@ -68,3 +68,23 @@ Other settings in `config.json`:
 - After Blizzard's Nov 24 maintenance, Forever profiles stopped including item level for some characters. When that happens, the script works out item level itself from Blizzard's item data.
 - `data/history.json` keeps one item level point per character per day for 90 days. That's where the 7-day change comes from.
 - The first version you upload shows **sample data** (made-up characters). It's replaced on the first workflow run.
+
+## Add / remove players from the website (password protected)
+The **✎ Edit roster** button lets anyone with the edit password add or remove players. They don't need GitHub, and the password is saved on their computer after the first time.
+
+The password check happens in a small free **Cloudflare Worker** (`editor-worker.js`), not in the page. That's because anything inside the page can be read by anyone. The Worker holds the password and a GitHub key, and saves changes to `config.json`. Saving starts the update, so a new player's gear shows after about 2–3 minutes.
+
+One-time setup (about 10 minutes):
+1. **GitHub key:** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+   - Repository access: **Only select repositories** → `blood-horde-audit`
+   - Permissions → Repository → **Contents: Read and write**
+   - Copy the token.
+2. **Worker:** sign up free at https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Create Worker** → name it `blood-horde-editor` → **Deploy** → **Edit code**. Replace everything with the contents of `editor-worker.js` → **Deploy**.
+3. In the Worker → **Settings → Variables and Secrets**, add:
+   - `EDIT_PASSWORD` (Secret) = your edit password
+   - `GITHUB_TOKEN` (Secret) = the token from step 1
+   - `REPO` (Text) = `ZynnlolGaming/blood-horde-audit`
+   - `ALLOWED_ORIGIN` (Text) = `https://zynnlolgaming.github.io`
+4. Copy the Worker's address (like `https://blood-horde-editor.YOURNAME.workers.dev`) into `"editApi"` in `config.json`.
+
+To change the password later, edit `EDIT_PASSWORD` in Cloudflare. Everyone then types the new one once. "Forget password" on the site removes it from that computer.

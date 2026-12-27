@@ -85,6 +85,21 @@
   .checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px; margin: 12px 0; }
   .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
   .empty-state { padding: 40px; text-align: center; color: var(--muted); }
+  .btn.primary { background: #3a2a0c; border-color: #7a5a1c; color: #f3d48c; }
+  .btn.danger { background: #3a1716; border-color: #6b2522; color: #ffb4ae; }
+  .rm { margin-left: 8px; background: none; border: 1px solid #6b2522; color: #ff8f87; border-radius: 6px; font-size: 11px; padding: 1px 6px; cursor: pointer; }
+  .rm:hover { background: #3a1716; }
+  .form { display: grid; gap: 10px; margin: 12px 0; }
+  .form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .form input[type=text], .form input[type=password], .form select { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 16px; }
+  .form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form .chk { display: flex; gap: 8px; align-items: center; color: var(--text); }
+  .err { color: var(--bad); font-size: 13px; min-height: 1em; }
+  .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #142817; border: 1px solid #23502a; color: #b9f0bf; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 60; max-width: 90vw; }
+  #toast.bad { background: #3a1716; border-color: #6b2522; color: #ffb4ae; }
+  .editbar { display: none; align-items: center; gap: 8px; background: #241c0c; border: 1px solid #5c4615; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; font-size: 13px; color: #f0d08a; flex-wrap: wrap; }
+  .editbar.on { display: flex; }
   footer { margin-top: 18px; color: var(--muted); font-size: 12px; }
   @media (max-width: 700px) { .wrap { padding: 14px 10px 40px; } h1 { font-size: 21px; } }
 </style>
@@ -114,11 +129,52 @@
     <select id="classSel"><option value="">All classes</option></select>
     <select id="roleSel"><option value="">All roles</option><option>Tank</option><option>Healer</option><option>Melee</option><option>Ranged</option></select>
     <button class="btn" id="settingsBtn" title="Settings">⚙ Settings</button>
+    <button class="btn" id="editBtn" title="Add or remove players">✎ Edit roster</button>
+  </div>
+  <div class="editbar" id="editbar">
+    <b>Editing roster</b><span>Click ✕ next to a name to remove them from this group.</span>
+    <div class="spacer"></div>
+    <button class="btn primary" id="addBtn">＋ Add player</button>
+    <button class="btn" id="doneEdit">Done</button>
+    <button class="btn" id="forgetPw" title="Remove the saved password from this computer">Forget password</button>
   </div>
   <div class="tablebox" id="table"></div>
   <footer>Data from Blizzard's official WoW Forever API. Characters show up after they reach level 10 and log out. Free and open — edit <code>config.json</code> to change teams.</footer>
 </div>
 <div id="tip"></div>
+<div id="toast"></div>
+<dialog id="pwDlg">
+  <h3>Edit password</h3>
+  <form class="form" id="pwForm">
+    <label>Password<input type="password" id="pwIn" autocomplete="current-password" required></label>
+    <div class="muted" style="font-size:12px">It's saved on this computer, so you only type it once.</div>
+    <div class="err" id="pwErr"></div>
+    <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Unlock</button></div>
+  </form>
+</dialog>
+<dialog id="addDlg">
+  <h3>Add player</h3>
+  <form class="form" id="addForm">
+    <label>Character name (Firstname Surname, as in game)<input type="text" id="aName" placeholder="Strawhats Nika" required maxlength="50"></label>
+    <div class="row2">
+      <label>Group<select id="aTeam"></select></label>
+      <label>Class<select id="aClass"><option>Warrior</option><option>Paladin</option><option>Hunter</option><option>Rogue</option><option>Priest</option><option>Shaman</option><option>Mage</option><option>Warlock</option><option>Druid</option></select></label>
+    </div>
+    <div class="row2">
+      <label>Role<select id="aRole"><option>Tank</option><option>Healer</option><option selected>DPS</option><option>Melee</option><option>Ranged</option></select></label>
+      <label>Note (optional)<input type="text" id="aNote" maxlength="60" placeholder="3rd healer"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="aBench"> Bench (backup player)</label>
+    <div class="err" id="addErr"></div>
+    <div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit" id="addSave">Add</button></div>
+  </form>
+</dialog>
+<dialog id="rmDlg">
+  <h3 id="rmTitle">Remove player?</h3>
+  <div class="muted" id="rmText"></div>
+  <div class="err" id="rmErr"></div>
+  <div class="acts" style="margin-top:12px"><button type="button" class="btn" data-close>Cancel</button><button class="btn danger" id="rmYes">Remove</button></div>
+</dialog>
 <dialog id="settings">
   <h3>Which slots need an enchant?</h3>
   <div class="muted" style="font-size:13px">Saved in this browser only. Off-hand counts only for shields and weapons; ranged only for bows, guns and crossbows.</div>
@@ -151,6 +207,34 @@ const store = {
 };
 
 let DATA = null, HIST = {};
+const EDIT = { api: '', on: false };
+const PW_KEY = 'audit.editPw';
+function getPw() {
+  let v = null;
+  try { v = localStorage.getItem(PW_KEY); } catch {}
+  if (!v) { const m = document.cookie.match(/(?:^|; )auditEditPw=([^;]*)/); if (m) v = decodeURIComponent(m[1]); }
+  return v || '';
+}
+function setPw(v) {
+  try { localStorage.setItem(PW_KEY, v); } catch {}
+  try { document.cookie = `auditEditPw=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Strict; Secure`; } catch {}
+}
+function clearPw() {
+  try { localStorage.removeItem(PW_KEY); } catch {}
+  try { document.cookie = 'auditEditPw=; max-age=0; path=/; SameSite=Strict; Secure'; } catch {}
+}
+function toast(msg, bad) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = bad ? 'bad' : ''; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.display = 'none'), bad ? 7000 : 6000);
+}
+async function editCall(path, payload) {
+  const r = await fetch(EDIT.api.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, password: getPw() }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401) { clearPw(); throw new Error('Wrong password.'); }
+  if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
 const state = { team: '__all', view: 'overview', q: '', cls: '', role: '', sort: null, dir: 1, raid: null };
 
 function ago(ts) {
@@ -201,6 +285,7 @@ async function load() {
   if (!r.ok) throw new Error('data/roster.json not found — run the "Update audit" workflow once.');
   DATA = await r.json();
   try { const h = await fetch('data/history.json' + bust); if (h.ok) HIST = await h.json(); } catch {}
+  try { const c = await fetch('config.json' + bust); if (c.ok) EDIT.api = (await c.json()).editApi || ''; } catch {}
 }
 
 function members() {
@@ -279,10 +364,11 @@ function th(label, key, cls = '') {
 }
 function charCell(c) {
   const av = c.avatar ? `<img class="av" src="${esc(c.avatar)}" alt="" loading="lazy">` : `<div class="av"></div>`;
-  let sub = c.missing ? `${esc(c.cls || '')} · <span class="bad">not on API yet</span>` : `${esc(c.race || '')} ${esc(c.cls || '')}${c.rank != null ? ` · rank ${c.rank}` : ' · not in guild'}`;
+  let sub = c.pending ? `${esc(c.cls || '')} · <span class="warn">just added, data loads in a few minutes</span>` : c.missing ? `${esc(c.cls || '')} · <span class="bad">not on API yet</span>` : `${esc(c.race || '')} ${esc(c.cls || '')}${c.rank != null ? ` · rank ${c.rank}` : ' · not in guild'}`;
   if (c.note) sub += ` · <span class="note">${esc(c.note)}</span>`;
   const bench = c.bench ? ' <span class="pill" style="font-size:10px;padding:0 6px">Bench</span>' : '';
-  return `<div class="char${c.bench ? ' benched' : ''}">${av}<div><a class="cname" style="color:${classColor(c)}" href="${armoryUrl(c)}" target="_blank" rel="noopener">${esc(fullName(c))}</a>${bench}<div class="cmeta">${sub}</div></div></div>`;
+  const rm = EDIT.on && state.team !== '__all' ? `<button class="rm" data-rm="${esc(c.slug)}" title="Remove from ${esc(state.team)}">✕</button>` : '';
+  return `<div class="char${c.bench ? ' benched' : ''}">${av}<div><a class="cname" style="color:${classColor(c)}" href="${armoryUrl(c)}" target="_blank" rel="noopener">${esc(fullName(c))}</a>${bench}${rm}<div class="cmeta">${sub}</div></div></div>`;
 }
 const baseKeys = { name: (c) => fullName(c).toLowerCase(), cls: (c) => c.cls || '', level: (c) => c.level, ilvl: (c) => c.ilvl, role: (c) => ROLE_ORDER[c.role] ?? 9 };
 
@@ -295,7 +381,7 @@ function viewOverview() {
   const raid = state.raid;
   let h = `<table><thead><tr>${th('Character', 'name')}${th('Role', 'role')}${th('Talents', 'talents')}${th('Level', 'level', 'num')}${th('Item level', 'ilvl', 'num')}${th('7d', 'delta', 'num')}${th('Enchants', 'ench')}${th('Sockets', 'gems')}${th('Professions')}${raid ? th(esc(raid.split('|')[0]), 'raid') : ''}${th('Last login', 'login')}</tr></thead><tbody>`;
   for (const c of list) {
-    if (c.missing) { h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td><td colspan="${raid ? 9 : 8}" class="muted">Not on Blizzard's API yet. Needs level 10+ and a logout, or check the name spelling in config.json.</td></tr>`; continue; }
+    if (c.missing) { h += `<tr><td>${charCell(c)}</td><td>${ROLE_ICON[c.role] || ''} ${esc(c.role || '')}</td><td colspan="${raid ? 9 : 8}" class="muted">${c.pending ? 'Added. Their gear shows after the next update (about 2–3 minutes).' : "Not on Blizzard's API yet. Needs level 10+ and a logout, or check the name spelling. If their armory page works, they need Battle.net → Privacy → Community Sites and Apps turned on."}</td></tr>`; continue; }
     const a = audit(c), d = ilvlDelta(c), rp = raidProg(c);
     const ench = a.missEnch.length ? `<span class="pill bad" data-tip="${esc('<div class=tn>Missing enchants</div>' + a.missEnch.map(esc).join('<br>'))}">${a.missEnch.length} missing</span>` : `<span class="pill good">✓ all</span>`;
     const gems = a.emptyGems.length ? `<span class="pill warn" data-tip="${esc('<div class=tn>Empty sockets</div>' + a.emptyGems.map(esc).join('<br>'))}">${a.emptyGems.length} empty</span>` : `<span class="muted">—</span>`;
@@ -414,6 +500,7 @@ function renderRaidSel() {
 }
 
 function render() {
+  document.getElementById('editbar').classList.toggle('on', EDIT.on);
   renderHeader(); renderTiles(); renderRaidSel();
   document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view));
   const v = { overview: viewOverview, gear: viewGear, raids: viewRaids, profs: viewProfs }[state.view];
@@ -458,6 +545,74 @@ function wire() {
   $('#slotChecks').addEventListener('change', () => { store.set('audit.enchantSlots', [...document.querySelectorAll('#slotChecks input:checked')].map((i) => i.value)); render(); });
   $('#resetSlots').addEventListener('click', () => { try { localStorage.removeItem('audit.enchantSlots'); } catch {} drawChecks(); render(); });
   $('#closeSettings').addEventListener('click', () => dlg.close());
+
+  document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+  const startEdit = () => { EDIT.on = true; render(); toast(state.team === '__all' ? 'Pick a group tab to remove players, or use ＋ Add player.' : 'Edit mode on.'); };
+  $('#editBtn').addEventListener('click', async () => {
+    if (!EDIT.api) { toast('Editing is not set up yet: add "editApi" to config.json.', true); return; }
+    if (EDIT.on) { EDIT.on = false; render(); return; }
+    if (getPw()) {
+      try { await editCall('/check', {}); startEdit(); return; } catch (e) { if (!/password/i.test(e.message)) { toast(e.message, true); return; } }
+    }
+    $('#pwErr').textContent = ''; $('#pwIn').value = ''; $('#pwDlg').showModal(); $('#pwIn').focus();
+  });
+  $('#pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = $('#pwIn').value;
+    setPw(v);
+    try { await editCall('/check', {}); $('#pwDlg').close(); startEdit(); }
+    catch (err) { $('#pwErr').textContent = err.message; }
+  });
+  $('#doneEdit').addEventListener('click', () => { EDIT.on = false; render(); });
+  $('#forgetPw').addEventListener('click', () => { clearPw(); EDIT.on = false; render(); toast('Password removed from this computer.'); });
+
+  $('#addBtn').addEventListener('click', () => {
+    const teams = Object.keys(DATA.teams || {});
+    $('#aTeam').innerHTML = teams.map((t) => `<option ${t === state.team ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    $('#addErr').textContent = ''; $('#addForm').reset();
+    if (state.team !== '__all') $('#aTeam').value = state.team;
+    $('#addDlg').showModal(); $('#aName').focus();
+  });
+  $('#addForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#aName').value.trim().replace(/\s+/g, ' ');
+    const team = $('#aTeam').value;
+    const player = { char: name, class: $('#aClass').value, role: $('#aRole').value, note: $('#aNote').value.trim(), bench: $('#aBench').checked };
+    $('#addSave').disabled = true; $('#addErr').textContent = 'Saving…';
+    try {
+      const r = await editCall('/roster', { action: 'add', team, player });
+      const slug = name.toLowerCase().replace(/\s+/g, '-');
+      (DATA.teams[team] ||= []).push(slug);
+      if (!DATA.characters.some((c) => c.slug === slug)) {
+        const [fn, ...ln] = name.split(' ');
+        const role = ['Tank', 'Healer', 'Melee', 'Ranged'].includes(player.role) ? player.role : (['Hunter', 'Mage', 'Warlock', 'Priest'].includes(player.class) ? 'Ranged' : 'Melee');
+        DATA.characters.push({ slug, name: fn, surname: ln.join(' ') || null, cls: player.class, role, note: player.note || null, bench: player.bench, missing: true, pending: true });
+      }
+      $('#addDlg').close(); render();
+      toast(`${r.message}. Saved. Gear shows after the next update (about 2–3 minutes).`);
+    } catch (err) { $('#addErr').textContent = err.message; if (/password/i.test(err.message)) { $('#addDlg').close(); EDIT.on = false; render(); } }
+    finally { $('#addSave').disabled = false; }
+  });
+
+  let rmSlug = null;
+  $('#table').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    rmSlug = b.dataset.rm;
+    const c = DATA.characters.find((x) => x.slug === rmSlug);
+    $('#rmTitle').textContent = `Remove ${c ? fullName(c) : rmSlug}?`;
+    $('#rmText').textContent = `They will be taken out of ${state.team}. They stay in the guild list and any other groups.`;
+    $('#rmErr').textContent = ''; $('#rmDlg').showModal();
+  }, true);
+  $('#rmYes').addEventListener('click', async () => {
+    $('#rmYes').disabled = true; $('#rmErr').textContent = 'Saving…';
+    try {
+      const r = await editCall('/roster', { action: 'remove', team: state.team, slug: rmSlug });
+      DATA.teams[state.team] = (DATA.teams[state.team] || []).filter((s) => s !== rmSlug);
+      $('#rmDlg').close(); render(); toast(`${r.message}. Saved.`);
+    } catch (err) { $('#rmErr').textContent = err.message; }
+    finally { $('#rmYes').disabled = false; }
+  });
 }
 
 (async () => {
