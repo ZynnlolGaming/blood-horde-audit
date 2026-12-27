@@ -50,6 +50,11 @@
         "char": "Taynaja qwer",
         "class": "Shaman",
         "role": "DPS"
+      },
+      {
+        "char": "Tsubiz th",
+        "class": "Priest",
+        "role": "DPS"
       }
     ],
     "Group B": [
