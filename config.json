@@ -67,12 +67,6 @@
         "role": "DPS"
       },
       {
-        "char": "Arabika",
-        "class": "Hunter",
-        "role": "DPS",
-        "bench": true
-      },
-      {
         "char": "Ghost Wolfin",
         "class": "Shaman",
         "role": "DPS",
